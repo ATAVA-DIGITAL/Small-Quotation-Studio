@@ -1,305 +1,314 @@
 <!DOCTYPE html>
-<html lang="ml">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>ATAVA Quotation Manager</title>
+    <title>ATAVA Quotation Studio - Stable Model</title>
     <style>
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { margin: 0; padding: 20px; background-color: #f4f6f9; color: #333; display: flex; gap: 20px; }
-        .control-panel { width: 45%; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); height: fit-content; }
-        .preview-panel { width: 55%; background: white; padding: 40px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); min-height: 297mm; }
+        * { box-sizing: border-box; font-family: 'Arial', sans-serif; }
+        body { margin: 0; padding: 0; background-color: #e2e8f0; display: flex; height: 100vh; overflow: hidden; }
         
-        h2 { color: #1e3a8a; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-top: 0; font-size: 18px; }
-        .form-group { margin-bottom: 15px; }
-        label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 13px; color: #475569; }
-        input, textarea, select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 14px; }
+        /* WORKSPACE LAYOUT */
+        .editor-side { width: 35%; background: #ffffff; box-shadow: 4px 0 15px rgba(0,0,0,0.1); padding: 20px; overflow-y: auto; height: 100vh; }
+        .preview-side { width: 65%; background: #cbd5e1; display: flex; justify-content: center; align-items: flex-start; overflow-y: auto; padding: 40px 20px; height: 100vh; }
+
+        .studio-title { font-size: 1.2rem; color: #1e293b; font-weight: 800; margin-bottom: 15px; border-bottom: 2px solid #000000; padding-bottom: 8px; text-transform: uppercase; }
+        .section-group { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+        .section-group h3 { font-size: 0.9rem; color: #1e293b; font-weight: 700; margin-bottom: 12px; text-transform: uppercase; }
+        
+        .form-control { margin-bottom: 10px; }
+        .form-control label { display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px; text-transform: uppercase; }
+        .form-control input, .form-control textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.9rem; background: #fff; }
         
         .btn-group { display: flex; gap: 10px; margin-bottom: 15px; }
-        button { padding: 8px 15px; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 13px; transition: background 0.2s; }
-        .btn-add-row { background-color: #10b981; color: white; }
-        .btn-add-col { background-color: #3b82f6; color: white; }
-        .btn-remove { background-color: #ef4444; color: white; }
+        button { flex: 1; padding: 10px; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem; color: white; text-transform: uppercase; }
+        .btn-add-row { background: #10b981; }
+        .btn-add-col { background: #3b82f6; }
+        .btn-print { background: #000000; color: white; padding: 12px; font-size: 1rem; width: 100%; margin-top: 10px; }
         
-        .item-row-block { border: 1px solid #e2e8f0; padding: 15px; border-radius: 6px; margin-bottom: 15px; background: #f8fafc; position: relative; }
+        .item-box { background: #ffffff; border: 1px solid #cbd5e1; padding: 12px; border-radius: 6px; margin-bottom: 12px; position: relative; }
+        .btn-delete-row { position: absolute; right: 8px; top: 8px; background: #ef4444; color: white; padding: 2px 6px; font-size: 11px; border-radius: 3px; }
+
+        /* EXACT A4 CANVAS PRINT FORMAT */
+        .q-a4-page { 
+            width: 210mm; 
+            min-height: 297mm; 
+            background: #ffffff !important; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15); 
+            padding: 25mm 20mm; 
+            display: flex;
+            flex-direction: column;
+        }
+
+        .q-date-row { text-align: right; font-size: 1rem; font-weight: bold; margin-bottom: 20px; }
+        .q-main-title { text-align: center; font-size: 1.5rem; font-weight: bold; text-decoration: underline; margin-bottom: 25px; }
+        .q-to-section { font-size: 1rem; font-weight: bold; margin-bottom: 20px; text-transform: uppercase; line-height: 1.4; }
+        .q-opening-text { font-size: 1rem; margin-bottom: 20px; line-height: 1.4; }
+
+        /* DYNAMIC TABLE STYLING */
+        .q-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; }
+        .q-table th, .q-table td { border: 1px solid #000000; padding: 8px 10px; font-size: 0.95rem; font-weight: bold; }
+        .q-table th { background: #e2e8f0 !important; text-align: center; }
         
-        /* Print Preview Styles */
-        .preview-header { text-align: center; margin-bottom: 30px; font-weight: bold; font-size: 24px; letter-spacing: 1px; text-decoration: underline; }
-        .date-text { text-align: right; margin-bottom: 20px; font-weight: bold; font-size: 14px; }
-        .client-info { margin-bottom: 25px; line-height: 1.6; font-size: 14px; text-transform: uppercase; }
-        .opening-msg { margin-bottom: 25px; font-size: 14px; line-height: 1.5; }
-        
-        table { width: 100%; border-collapse: collapse; margin-bottom: 25px; font-size: 14px; }
-        th, td { border: 1px solid #000; padding: 10px; text-align: left; }
-        th { background-color: #f1f5f9; font-weight: bold; }
-        
-        .total-words { font-weight: bold; margin-top: 15px; font-size: 14px; text-transform: uppercase; border-top: 1px dashed #000; padding-top: 10px; }
-        .footer-thanks { margin-top: 40px; font-size: 14px; line-height: 1.6; }
-        
+        .total-words-row { font-weight: bold; font-size: 0.95rem; text-transform: uppercase; padding: 10px 0; border-top: 1px dashed #000; margin-top: 10px; }
+        .q-closing { margin-top: 30px; font-size: 1rem; font-weight: bold; line-height: 1.5; }
+
         @media print {
-            body { background: white; padding: 0; }
-            .control-panel { display: none; }
-            .preview-panel { width: 100%; box-shadow: none; padding: 0; }
+            body { background: none; height: auto; overflow: visible; }
+            .editor-side { display: none !important; }
+            .preview-side { width: 100%; padding: 0; background: none; height: auto; overflow: visible; }
+            .q-a4-page { box-shadow: none; margin: 0; }
+            @page { size: A4; margin: 0; }
         }
     </style>
 </head>
 <body>
 
-    <div class="control-panel">
-        <h2>ATAVA Quotation Settings</h2>
-        
-        <div class="form-group">
-            <label>Date</label>
-            <input type="text" id="inputDate" value="30/01/2026" oninput="updatePreview()">
+    <div class="editor-side">
+        <div class="studio-title">ATAVA Quotation Studio</div>
+
+        <div class="section-group">
+            <h3>Meta Info</h3>
+            <div class="form-control"><label>Date</label><input type="text" id="inDate" value="30/01/2026" oninput="syncAll()"></div>
+            <div class="form-control"><label>To (Customer)</label><textarea id="inTo" rows="2" oninput="syncAll()">DEAR SIR/MADAM,</textarea></div>
+            <div class="form-control"><label>Opening Text</label><textarea id="inOpening" rows="2" oninput="syncAll()">We hope you will find our offer very attractive and now looking forward for your valuable order.</textarea></div>
         </div>
-        
-        <div class="form-group">
-            <label>Customer Info</label>
-            <textarea id="inputCustomer" rows="2" oninput="updatePreview()">DEAR SIR/MADAM,</textarea>
+
+        <div class="section-group">
+            <h3>Items Table Grid</h3>
+            <div class="btn-group">
+                <button class="btn-add-row" onclick="addNewRow()">+ Add Row</button>
+                <button class="btn-add-col" onclick="addNewColumn()">+ Add Column</button>
+            </div>
+            <div id="formItemsContainer"></div>
         </div>
-        
-        <div class="form-group">
-            <label>Opening Message</label>
-            <textarea id="inputMessage" rows="2" oninput="updatePreview()">We hope you will find our offer very attractive and now looking forward for your valuable order.</textarea>
+
+        <div class="section-group">
+            <h3>Footer Info</h3>
+            <div class="form-control"><label>Mobile Number</label><input type="text" id="inMob" value="0564722900" oninput="syncAll()"></div>
         </div>
-        
-        <h2>Item Grid Elements</h2>
-        <div class="btn-group">
-            <button class="btn-add-row" onclick="addItemRow()">+ Add Row</button>
-            <button class="btn-add-col" onclick="addColumn()">+ Add Column</button>
-        </div>
-        
-        <div id="dynamicRowsContainer"></div>
-        
-        <div class="form-group">
-            <label>Mobile Number</label>
-            <input type="text" id="inputMob" value="0564722900" oninput="updatePreview()">
-        </div>
-        
-        <button class="btn-add-col" style="width:100%; padding: 12px; font-size:15px;" onclick="window.print()">Print Quotation / Save PDF</button>
+
+        <button class="btn-print" onclick="window.print()">Print / Save PDF</button>
     </div>
 
-    <div class="preview-panel" id="previewPanel">
-        <div class="date-text">Date: <span id="pDate">30/01/2026</span></div>
-        <div class="preview-header">QUOTATION</div>
-        
-        <div class="client-info" id="pCustomer">DEAR SIR/MADAM,</div>
-        <div class="opening-msg" id="pMessage">We hope you will find our offer very attractive and now looking forward for your valuable order.</div>
-        
-        <table id="previewTable">
-            <thead>
-                <tr id="tableHeaderRow">
-                    <th style="width: 8%;">Sl.No.</th>
-                    <th>Description</th>
-                    <th style="width: 12%;">Qty</th>
-                    <th style="width: 18%;">Amount</th>
-                </tr>
-            </thead>
-            <tbody id="tableBody"></tbody>
-        </table>
-        
-        <div class="total-words" id="pTotalWords">Total: Zero Dhs Only</div>
-        
-        <div class="footer-thanks">
-            Thanking you,<br>
-            Yours faithfully,<br><br>
-            <strong>MOB: <span id="pMob">0564722900</span></strong>
+    <div class="preview-side">
+        <div class="q-a4-page">
+            <div class="q-date-row">DATE: <span id="lblDate"></span></div>
+            <div class="q-main-title">QUOTATION</div>
+            <div class="q-to-section" id="lblTo"></div>
+            <div class="q-opening-text" id="lblOpening"></div>
+
+            <table class="q-table">
+                <thead>
+                    <tr id="tableHeadRow">
+                        </tr>
+                </thead>
+                <tbody id="tableBodyData">
+                    </tbody>
+            </table>
+
+            <div class="total-words-row" id="lblTotalWords"></div>
+
+            <div class="q-closing">
+                THANKING YOU,<br>
+                YOURS FAITHFULLY,<br><br>
+                <strong>MOB: <span id="lblMob"></span></strong>
+            </div>
         </div>
     </div>
 
     <script>
-        let rowCount = 0;
-        let extraColumns = [];
+        // Data Structures
+        let rowsArray = [
+            { id: 1, desc: "SHED – SHED MAKING\nSIZE 6 MTR X 5 MTR\nMATERIAL\nI BEAM 5 INCH\nTUBE 2 INCH X 2 INCH 1.5 MM\nSANDWICH PANEL – UP SAID ALUMINUM\nDOWN SAID GI\nCOLOR BEIGE", qty: "01", amt: 9950, extras: {} },
+            { id: 2, desc: "ALUMINUM LOUVER DOUBLE DOOR\n2 MTR 20 CM HEIGHT\n1 MTR 90 CM\nCOLOR BEIGE", qty: "01", amt: 1700, extras: {} },
+            { id: 3, desc: "", qty: "1", amt: 0, extras: {} } // ശൂന്യമായ വരി - പ്രിന്റിൽ വരില്ല
+        ];
+        
+        let columnsArray = [
+            { key: 'desc', label: 'DESCRIPTION' },
+            { key: 'qty', label: 'QTY' },
+            { key: 'amt', label: 'AMOUNT' }
+        ];
 
-        // ഡിഫോൾട്ടായി 2 റോകൾ ചേർക്കുന്നു
+        // Initialize App
         window.onload = function() {
-            addItemRow("Shed – shed making\nSize 6 mtr x 5 mtr\nMaterial\nI beam 5 inch...", 1, 9950);
-            addItemRow("Aluminum louver double door\n2 mtr 20 cm height...", 1, 1700);
-            // മൂന്നാമത് ഒരു ശൂന്യമായ റോ നിങ്ങളുടെ ടെസ്റ്റിങ്ങിനായി ചേർക്കുന്നു (ഇത് പ്രിന്റിൽ വരില്ല)
-            addItemRow("", 1, 0); 
+            renderEditorForm();
+            syncAll();
         };
 
-        function addItemRow(desc = "", qty = 1, amt = 0) {
-            rowCount++;
-            const container = document.getElementById('dynamicRowsContainer');
-            
-            const rowBlock = document.createElement('div');
-            rowBlock.className = 'item-row-block';
-            rowBlock.id = `inputRowBlock_${rowCount}`;
-            
-            let extraFieldsHtml = '';
-            extraColumns.forEach(col => {
-                extraFieldsHtml += `
-                    <div class="form-group" style="margin-top:5px;">
-                        <label>${col.name}</label>
-                        <input type="text" class="extra-field" data-col-id="${col.id}" value="" oninput="updatePreview()">
-                    </div>`;
-            });
+        // Render Left Panel Input Controls
+        function renderEditorForm() {
+            const container = document.getElementById('formItemsContainer');
+            container.innerHTML = '';
 
-            rowBlock.innerHTML = `
-                <strong style="color:#1e3a8a; font-size:12px;">ITEM #${rowCount}</strong>
-                <button class="btn-remove" style="position:absolute; right:10px; top:10px; padding:3px 8px; font-size:11px;" onclick="removeRow(${rowCount})">X</button>
-                <div class="form-group" style="margin-top:5px;">
-                    <textarea class="row-desc" rows="2" placeholder="Description">${desc}</textarea>
-                </div>
-                <div style="display:flex; gap:10px;">
-                    <div class="form-group" style="flex:1;">
-                        <input type="number" class="row-qty" value="${qty}" placeholder="Qty" oninput="updatePreview()">
+            rowsArray.forEach((row, index) => {
+                const box = document.createElement('div');
+                box.className = 'item-box';
+                
+                let extraInputsHtml = '';
+                columnsArray.forEach(col => {
+                    if (col.key !== 'desc' && col.key !== 'qty' && col.key !== 'amt') {
+                        const val = row.extras[col.key] || '';
+                        extraInputsHtml += `
+                            <div class="form-group" style="margin-top:5px;">
+                                <label style="font-size:11px; font-weight:bold; color:#475569;">${col.label}</label>
+                                <input type="text" value="${val}" oninput="updateExtraValue(${row.id}, '${col.key}', this.value)">
+                            </div>`;
+                    }
+                });
+
+                box.innerHTML = `
+                    <span style="font-weight:bold; font-size:12px; color:#10b981;">ITEM #${index + 1}</span>
+                    <button class="btn-delete-row" onclick="deleteRowById(${row.id})">X</button>
+                    <div class="form-control" style="margin-top:6px;">
+                        <textarea rows="2" oninput="updateRowValue(${row.id}, 'desc', this.value)">${row.desc}</textarea>
                     </div>
-                    <div class="form-group" style="flex:1;">
-                        <input type="number" class="row-amt" value="${amt}" placeholder="Amount" oninput="updatePreview()">
+                    <div style="display:flex; gap:10px;">
+                        <div class="form-control" style="flex:1;"><label>Qty</label><input type="text" value="${row.qty}" oninput="updateRowValue(${row.id}, 'qty', this.value)"></div>
+                        <div class="form-control" style="flex:1;"><label>Amount</label><input type="number" value="${row.amt}" oninput="updateRowValue(${row.id}, 'amt', this.value)"></div>
                     </div>
-                </div>
-                <div class="extra-fields-container">${extraFieldsHtml}</div>
-            `;
-            
-            container.appendChild(rowBlock);
-            
-            // Textarea ഇവന്റുകൾ ലൈവ് അപ്ഡേറ്റിനായി ട്രാക്ക് ചെയ്യുന്നു
-            rowBlock.querySelector('.row-desc').addEventListener('input', updatePreview);
-            updatePreview();
+                    <div>${extraInputsHtml}</div>
+                `;
+                container.appendChild(box);
+            });
         }
 
-        function removeRow(id) {
-            const row = document.getElementById(`inputRowBlock_${id}`);
-            if(row) {
-                row.remove();
-                updatePreview();
+        // Real-time Value Updaters
+        function updateRowValue(id, key, value) {
+            const row = rowsArray.find(r => r.id === id);
+            if (row) {
+                if (key === 'amt') row[key] = parseFloat(value) || 0;
+                else row[key] = value;
+                syncAll();
             }
         }
 
-        function addColumn() {
-            const colName = prompt("Enter Column Name (e.g., Unit, VAT, Discount):");
-            if (!colName) return;
-            
-            const colId = 'col_' + Date.now();
-            extraColumns.push({ id: colId, name: colName });
-            
-            // കൺട്രോൾ പാനലിലെ നിലവിലുള്ള എല്ലാ റോകളിലേക്കും ഈ പുതിയ ഇൻപുട്ട് ഫീൽഡ് ചേർക്കുന്നു
-            const blocks = document.querySelectorAll('.item-row-block');
-            blocks.forEach(block => {
-                const extraContainer = block.querySelector('.extra-fields-container');
-                const div = document.createElement('div');
-                div.className = 'form-group';
-                div.style.marginTop = '5px';
-                div.innerHTML = `
-                    <label>${colName}</label>
-                    <input type="text" class="extra-field" data-col-id="${colId}" value="" oninput="updatePreview()">
-                `;
-                extraContainer.appendChild(div);
-            });
-            
-            updatePreview();
+        function updateExtraValue(id, key, value) {
+            const row = rowsArray.find(r => r.id === id);
+            if (row) {
+                row.extras[key] = value;
+                syncAll();
+            }
         }
 
-        function updatePreview() {
-            // മെറ്റാ ഡാറ്റാ അപ്ഡേറ്റ്
-            document.getElementById('pDate').innerText = document.getElementById('inputDate').value;
-            document.getElementById('pCustomer').innerText = document.getElementById('inputCustomer').value;
-            document.getElementById('pMessage').innerText = document.getElementById('inputMessage').value;
-            document.getElementById('pMob').innerText = document.getElementById('inputMob').value;
+        // Grid Modifiers
+        function addNewRow() {
+            const newId = Date.now();
+            let newRowObj = { id: newId, desc: '', qty: '1', amt: 0, extras: {} };
+            rowsArray.push(newRowObj);
+            renderEditorForm();
+            syncAll();
+        }
+
+        function deleteRowById(id) {
+            if (rowsArray.length > 1) {
+                rowsArray = rowsArray.filter(r => r.id !== id);
+                renderEditorForm();
+                syncAll();
+            }
+        }
+
+        function addNewColumn() {
+            const colName = prompt("ENTER COLUMN NAME (e.g., UNIT, VAT, DISCOUNT):");
+            if (!colName) return;
             
-            // ടേബിൾ ഹെഡർ ഡൈനാമിക് ആയി നിർമ്മിക്കുന്നു
-            const headerRow = document.getElementById('tableHeaderRow');
-            headerRow.innerHTML = `<th style="width: 8%;">Sl.No.</th><th>Description</th>`;
-            extraColumns.forEach(col => {
-                headerRow.innerHTML += `<th>${col.name}</th>`;
+            const key = 'col_' + Date.now();
+            // Qty-ക്ക് തൊട്ടു മുൻപായി പുതിയ കോളം പുഷ് ചെയ്യുന്നു
+            columnsArray.splice(columnsArray.length - 2, 0, { key: key, label: colName.toUpperCase() });
+            
+            renderEditorForm();
+            syncAll();
+        }
+
+        // Main Sync/Update Engine
+        function syncAll() {
+            // Meta updates
+            document.getElementById('lblDate').innerText = document.getElementById('inDate').value.toUpperCase();
+            document.getElementById('lblTo').innerHTML = document.getElementById('inTo').value.trim().toUpperCase().replace(/\n/g, '<br>');
+            document.getElementById('lblOpening').innerText = document.getElementById('inOpening').value.toUpperCase();
+            document.getElementById('lblMob').innerText = document.getElementById('inMob').value.toUpperCase();
+
+            // Render Table Headings
+            const headRow = document.getElementById('tableHeadRow');
+            headRow.innerHTML = '<th style="width: 8%;">SL.NO.</th>';
+            columnsArray.forEach(col => {
+                if(col.key === 'qty') headRow.innerHTML += '<th style="width: 12%;">QTY</th>';
+                else if(col.key === 'amt') headRow.innerHTML += '<th style="width: 18%;">AMOUNT</th>';
+                else headRow.innerHTML += `<th>${col.label}</th>`;
             });
-            headerRow.innerHTML += `<th style="width: 12%;">Qty</th><th style="width: 18%;">Amount</th>`;
-            
-            // ടേബിൾ ബോഡി നിർമ്മിതിയും ശൂന്യമായ വരികളെ ഒഴിവാക്കലും
-            const tbody = document.getElementById('tableBody');
+
+            // Render Table Body
+            const tbody = document.getElementById('tableBodyData');
             tbody.innerHTML = '';
             
-            const blocks = document.querySelectorAll('.item-row-block');
-            let visibleSlNo = 1;
+            let visibleIndex = 1;
             let grandTotal = 0;
-            
-            blocks.forEach((block) => {
-                const desc = block.querySelector('.row-desc').value.trim();
-                const qty = parseFloat(block.querySelector('.row-qty').value) || 0;
-                const amt = parseFloat(block.querySelector('.row-amt').value) || 0;
-                
-                // വിവരങ്ങൾ ഒന്നുമില്ലാത്ത അല്ലെങ്കിൽ തുക 0 ആയ വരികളെ പ്രിന്റ് പ്രിവ്യൂവിൽ നിന്നും ഇവിടെ ഫിൽട്ടർ ചെയ്ത് ഒഴിവാക്കുന്നു
-                if (desc === "" && amt === 0) {
-                    return; 
-                }
-                
-                grandTotal += amt;
-                
+
+            rowsArray.forEach(row => {
+                // ശൂന്യമായ വരികളെ പ്രിവ്യൂവിൽ നിന്നും ഫിൽട്ടർ ചെയ്ത് മാറ്റുന്നു
+                if (row.desc.trim() === "" && row.amt === 0) return;
+
+                grandTotal += row.amt;
                 const tr = document.createElement('tr');
-                let rowHtml = `<td>${visibleSlNo++}</td><td style="white-space: pre-line;">${desc}</td>`;
                 
-                // അധികമായി ചേർത്ത കോളങ്ങളുടെ വാല്യൂസ് ടേബിളിൽ ചേർക്കുന്നു
-                extraColumns.forEach(col => {
-                    const extraInput = block.querySelector(`.extra-field[data-col-id="${col.id}"]`);
-                    const extraVal = extraInput ? extraInput.value : '';
-                    rowHtml += `<td>${extraVal}</td>`;
+                let rowHtml = `<td style="text-align:center;">${visibleIndex++}</td>`;
+                columnsArray.forEach(col => {
+                    if (col.key === 'desc') {
+                        rowHtml += `<td style="white-space: pre-line;">${row.desc.toUpperCase()}</td>`;
+                    } else if (col.key === 'qty') {
+                        rowHtml += `<td style="text-align:center;">${row.qty.toUpperCase()}</td>`;
+                    } else if (col.key === 'amt') {
+                        rowHtml += `<td style="text-align:right;">${row.amt.toFixed(2)}</td>`;
+                    } else {
+                        const extraVal = row.extras[col.key] || '';
+                        rowHtml += `<td>${extraVal.toUpperCase()}</td>`;
+                    }
                 });
                 
-                rowHtml += `<td>${qty}</td><td>${amt.toFixed(2)}</td>`;
                 tr.innerHTML = rowHtml;
                 tbody.appendChild(tr);
             });
-            
-            // ടോട്ടൽ വരി ചേർക്കുന്നു
-            const totalColsCount = 3 + extraColumns.length;
+
+            // Add Grand Total Row
             const totalTr = document.createElement('tr');
+            const colspanValue = columnsArray.length;
             totalTr.innerHTML = `
-                <td colspan="${totalColsCount - 1}" style="text-align:right; font-weight:bold;">TOTAL</td>
-                <td style="font-weight:bold;">${grandTotal.toFixed(2)}</td>
+                <td colspan="${colspanValue}" style="text-align:right; font-weight:bold;">TOTAL</td>
+                <td style="text-align:right; font-weight:bold;">${grandTotal.toFixed(2)}</td>
             `;
             tbody.appendChild(totalTr);
-            
-            // സംഖ്യയെ വാക്കുകളിലേക്ക് മാറ്റുന്നു
-            document.getElementById('pTotalWords').innerText = "Total " + numberToWords(grandTotal) + " Dhs Only";
+
+            // Words translation update
+            document.getElementById('lblTotalWords').innerText = "TOTAL " + numToEnglishWords(grandTotal) + " DHS ONLY";
         }
 
-        // പിഴവുകളില്ലാതെ കൃത്യമായി തുക വാക്കുകളിൽ മാറ്റാനുള്ള ഫംഗ്ഷൻ
-        function numberToWords(amount) {
+        // Clean Number to Words Algorithm
+        function numToEnglishWords(amount) {
             const words = {
-                0: 'Zero', 1: 'One', 2: 'Two', 3: 'Three', 4: 'Four', 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight', 9: 'Nine',
-                10: 'Ten', 11: 'Eleven', 12: 'Twelve', 13: 'Thirteen', 14: 'Fourteen', 15: 'Fifteen', 16: 'Sixteen',
-                17: 'Seventeen', 18: 'Eighteen', 19: 'Nineteen', 20: 'Twenty', 30: 'Thirty', 40: 'Forty', 50: 'Fifty',
-                60: 'Sixty', 70: 'Seventy', 80: 'Eighty', 90: 'Ninety'
+                0: 'ZERO', 1: 'ONE', 2: 'TWO', 3: 'THREE', 4: 'FOUR', 5: 'FIVE', 6: 'SIX', 7: 'SEVEN', 8: 'EIGHT', 9: 'NINE',
+                10: 'TEN', 11: 'ELEVEN', 12: 'TWELVE', 13: 'THIRTEEN', 14: 'FOURTEEN', 15: 'FIFTEEN', 16: 'SIXTEEN',
+                17: 'SEVENTEEN', 18: 'EIGHTEEN', 19: 'NINETEEN', 20: 'TWENTY', 30: 'THIRTY', 40: 'FORTY', 50: 'FIFTY',
+                60: 'SIXTY', 70: 'SEVENTY', 80: 'EIGHTY', 90: 'NINETY'
             };
-            
             let num = Math.floor(amount);
-            if (num === 0) return 'Zero';
+            if (num === 0) return 'ZERO';
             
-            function convertLessThanOneThousand(n) {
-                let str = '';
-                if (n >= 100) {
-                    str += words[Math.floor(n / 100)] + ' Hundred ';
-                    n %= 100;
-                }
+            function parseHundreds(n) {
+                let s = '';
+                if (n >= 100) { s += words[Math.floor(n / 100)] + ' HUNDRED '; n %= 100; }
                 if (n > 0) {
-                    if (str !== '') str += 'and ';
-                    if (n < 20) {
-                        str += words[n];
-                    } else {
-                        str += words[Math.floor(n / 10) * 10];
-                        if (n % 10 > 0) {
-                            str += ' ' + words[n % 10];
-                        }
-                    }
+                    if (s !== '') s += 'AND ';
+                    if (n < 20) s += words[n];
+                    else { s += words[Math.floor(n / 10) * 10]; if (n % 10 > 0) s += ' ' + words[n % 10]; }
                 }
-                return str.trim();
+                return s.trim();
             }
 
-            let result = '';
-            if (Math.floor(num / 1000000) > 0) {
-                result += convertLessThanOneThousand(Math.floor(num / 1000000)) + ' Million ';
-                num %= 1000000;
-            }
-            if (Math.floor(num / 1000) > 0) {
-                result += convertLessThanOneThousand(Math.floor(num / 1000)) + ' Thousand ';
-                num %= 1000;
-            }
-            if (num > 0) {
-                result += convertLessThanOneThousand(num);
-            }
-            
-            return result.trim();
+            let res = '';
+            if (Math.floor(num / 1000000) > 0) { res += parseHundreds(Math.floor(num / 1000000)) + ' MILLION '; num %= 1000000; }
+            if (Math.floor(num / 1000) > 0) { res += parseHundreds(Math.floor(num / 1000)) + ' THOUSAND '; num %= 1000; }
+            if (num > 0) res += parseHundreds(num);
+            return res.trim();
         }
     </script>
 </body>
