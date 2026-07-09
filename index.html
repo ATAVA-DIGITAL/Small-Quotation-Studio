@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>ATAVA Quotation Studio - Advance Model</title>
+    <title>ATAVA Quotation Studio - Elite Model</title>
     <style>
         * { box-sizing: border-box; font-family: 'Arial', sans-serif; }
         body { margin: 0; padding: 0; background-color: #e2e8f0; display: flex; height: 100vh; overflow: hidden; }
@@ -19,7 +19,6 @@
         .form-control label { display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px; text-transform: uppercase; }
         .form-control input, .form-control textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.9rem; background: #fff; }
         
-        /* Checkbox Styling */
         .checkbox-control { display: flex; align-items: center; gap: 8px; background: #eff6ff; padding: 10px; border: 1px dashed #3b82f6; border-radius: 6px; margin-bottom: 12px; cursor: pointer; }
         .checkbox-control input { width: 16px; height: 16px; cursor: pointer; }
         .checkbox-control span { font-size: 0.8rem; font-weight: bold; color: #1e40af; }
@@ -45,47 +44,56 @@
             min-height: 297mm; 
             background: #ffffff !important; 
             box-shadow: 0 10px 30px rgba(0,0,0,0.15); 
-            padding: 25mm 20mm; 
+            padding: 20mm 20mm 25mm 20mm; 
             display: flex;
             flex-direction: column;
             transition: padding-top 0.2s ease;
         }
 
         .q-a4-page.letterhead-active { padding-top: 65mm; }
+        .q-a4-page.letterhead-active .brand-header-area { display: none; } /* Hide ATAVA brand info if customer letterhead is active */
 
-        .q-date-row { text-align: right; font-size: 1rem; font-weight: bold; margin-bottom: 20px; }
-        .q-main-title { text-align: center; font-size: 1.5rem; font-weight: bold; text-decoration: underline; margin-bottom: 25px; }
-        .q-to-section { font-size: 1rem; font-weight: bold; margin-bottom: 20px; text-transform: uppercase; line-height: 1.4; }
+        /* ATAVA BRAND HEADER STYLE */
+        .brand-header-area { text-align: center; margin-bottom: 25px; border-bottom: 2px double #000; padding-bottom: 10px; }
+        .brand-title { font-size: 1.15rem; font-weight: bold; letter-spacing: 0.5px; margin-bottom: 3px; }
+        .brand-subtitle { font-size: 0.82rem; font-weight: bold; color: #334155; }
+
+        .meta-container { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 25px; }
+        .q-to-section { font-size: 1rem; font-weight: bold; text-transform: none; line-height: 1.4; width: 65%; }
+        .q-date-section { font-size: 1rem; font-weight: bold; line-height: 1.4; text-align: right; width: 35%; }
+
+        .q-main-title { text-align: center; font-size: 1.5rem; font-weight: bold; text-decoration: underline; margin-bottom: 25px; letter-spacing: 1px; }
         .q-opening-text { font-size: 1rem; margin-bottom: 20px; line-height: 1.4; }
 
         /* DYNAMIC TABLE STYLING */
         .q-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; table-layout: fixed; }
-        .q-table th, .q-table td { border: 1px solid #000000; padding: 8px 10px; font-size: 0.95rem; font-weight: bold; word-wrap: break-word; }
-        .q-table th { background: #e2e8f0 !important; text-align: center; }
+        .q-table th, .q-table td { border: 1px solid #000000; padding: 8px 10px; font-size: 0.95rem; font-weight: bold; word-wrap: break-word; text-transform: none; }
+        .q-table th { background: #e2e8f0 !important; text-align: center; text-transform: uppercase; }
         
         .total-words-row { font-weight: bold; font-size: 0.95rem; text-transform: uppercase; padding: 10px 0; border-top: 1px dashed #000; margin-top: 10px; }
         
-        /* CONDITIONS DISPLAY STYLE */
         .q-conditions-block { margin-top: 20px; font-size: 0.9rem; font-weight: bold; line-height: 1.5; }
-        .q-conditions-title { text-decoration: underline; margin-bottom: 5px; font-size: 0.95rem; }
-        .q-conditions-list { padding-left: 15px; margin: 0; }
+        .q-conditions-title { text-decoration: underline; margin-bottom: 5px; font-size: 0.95rem; text-transform: uppercase; }
+        .q-conditions-list { padding-left: 15px; margin: 0; text-transform: none; }
         
-        .q-closing { margin-top: 30px; font-size: 1rem; font-weight: bold; line-height: 1.5; }
+        .q-closing { margin-top: 35px; font-size: 1rem; font-weight: bold; line-height: 1.5; margin-top: auto; }
 
         @media print {
             body { background: none; height: auto; overflow: visible; }
             .editor-side { display: none !important; }
             .preview-side { width: 100%; padding: 0; background: none; height: auto; overflow: visible; }
-            .q-a4-page { box-shadow: none; margin: 0; }
+            .q-a4-page { box-shadow: none; margin: 0; padding-bottom: 10px; }
             @page { size: A4; margin: 0; }
         }
     </style>
 </head>
 <body>
 
+    <!-- CONTROL PANEL (LEFT) -->
     <div class="editor-side">
         <div class="studio-title">ATAVA Quotation Studio</div>
 
+        <!-- LETTERHEAD OPTION -->
         <label class="checkbox-control">
             <input type="checkbox" id="chkLetterhead" onchange="toggleLetterheadMode()">
             <span>PRINT ON CLIENT'S LETTERHEAD?</span>
@@ -94,6 +102,7 @@
         <div class="section-group">
             <h3>Meta Info</h3>
             <div class="form-control"><label>Date</label><input type="text" id="inDate" value="30/01/2026" oninput="syncAll()"></div>
+            <div class="form-control"><label>Quotation No (Optional)</label><input type="text" id="inQNo" value="ATV/2026/104" placeholder="Leave blank if not needed" oninput="syncAll()"></div>
             <div class="form-control"><label>To (Customer)</label><textarea id="inTo" rows="2" oninput="syncAll()">DEAR SIR/MADAM,</textarea></div>
             <div class="form-control"><label>Opening Text</label><textarea id="inOpening" rows="2" oninput="syncAll()">We hope you will find our offer very attractive and now looking forward for your valuable order.</textarea></div>
         </div>
@@ -105,14 +114,17 @@
                 <button class="btn-add-col" onclick="addNewColumn()">+ Add Column</button>
             </div>
             
+            <!-- Column Width Manager Hook -->
             <div id="colWidthManagerContainer" class="col-width-manage">
                 <div style="font-size: 11px; font-weight: bold; margin-bottom: 8px; color: #1e293b; text-transform: uppercase;">Adjust Column Widths</div>
                 <div id="colWidthsList"></div>
             </div>
 
+            <!-- Dynamic Form Fields Hook -->
             <div id="formItemsContainer"></div>
         </div>
 
+        <!-- CONDITIONS MANAGER -->
         <div class="section-group">
             <h3>Terms & Conditions</h3>
             <button class="btn-add-col" style="margin-bottom:10px;" onclick="addConditionRow()">+ Add Condition</button>
@@ -122,41 +134,63 @@
         <div class="section-group">
             <h3>Footer Settings</h3>
             <label class="checkbox-control">
-                <input type="checkbox" id="chkShowFooter" checked onchange="syncAll()">
-                <span>SHOW THANKING YOU & SIGNATURE?</span>
+                <input type="checkbox" id="chkShowClosingText" checked onchange="syncAll()">
+                <span>Show Thanking you & Yours faithfully?</span>
             </label>
-            <div class="form-control"><label>Mobile Number</label><input type="text" id="inMob" value="0564722900" oninput="syncAll()"></div>
+            <div class="form-control"><label>Mobile Number (Mandatory)</label><input type="text" id="inMob" value="0564722900" oninput="syncAll()"></div>
         </div>
 
         <button class="btn-print" onclick="window.print()">Print / Save PDF</button>
     </div>
 
+    <!-- LIVE PREVIEW CANVAS (RIGHT) -->
     <div class="preview-side">
         <div class="q-a4-page" id="a4PageCanvas">
-            <div class="q-date-row">DATE: <span id="lblDate"></span></div>
+            
+            <!-- COMPANY HEADER BRANDING -->
+            <div class="brand-header-area">
+                <div class="brand-title">Powered by : ATAVA DIGITAL SERVICES & TRADING</div>
+                <div class="brand-subtitle">Data Entry, Typing Works, Poster & Badge Design And Digital Services</div>
+            </div>
+
+            <!-- META DETAILS (TO & DATE/Q-NO) -->
+            <div class="meta-container">
+                <div class="q-to-section" id="lblTo"></div>
+                <div class="q-date-section">
+                    <div>DATE: <span id="lblDate"></span></div>
+                    <div id="lblQNoRow" style="display: none;">REF NO: <span id="lblQNo"></span></div>
+                </div>
+            </div>
+
             <div class="q-main-title">QUOTATION</div>
-            <div class="q-to-section" id="lblTo"></div>
             <div class="q-opening-text" id="lblOpening"></div>
 
+            <!-- THE CORE TABLE -->
             <table class="q-table">
                 <thead>
                     <tr id="tableHeadRow">
-                        </tr>
+                        <!-- Headings will auto-inject here -->
+                    </tr>
                 </thead>
                 <tbody id="tableBodyData">
-                    </tbody>
+                    <!-- Rows will auto-inject here -->
+                </tbody>
             </table>
 
             <div class="total-words-row" id="lblTotalWords"></div>
 
+            <!-- TERMS AND CONDITIONS DISPLAY BOX -->
             <div class="q-conditions-block" id="lblConditionsBlock" style="display: none;">
                 <div class="q-conditions-title">TERMS & CONDITIONS:</div>
                 <ol class="q-conditions-list" id="lblConditionsList"></ol>
             </div>
 
-            <div class="q-closing" id="lblFooterClosing">
-                THANKING YOU,<br>
-                YOURS FAITHFULLY,<br><br>
+            <!-- FOOTER SIGNATURE SECTION -->
+            <div class="q-closing">
+                <div id="lblClosingTextBlock">
+                    THANKING YOU,<br>
+                    YOURS FAITHFULLY,<br><br>
+                </div>
                 <strong>MOB: <span id="lblMob"></span></strong>
             </div>
         </div>
@@ -177,7 +211,7 @@
             { key: 'amt', label: 'AMOUNT', width: '18%' }
         ];
 
-        let conditionsArray = []; // Stores terms and conditions strings
+        let conditionsArray = [];
 
         // Initialize App
         window.onload = function() {
@@ -274,7 +308,6 @@
             syncAll();
         }
 
-        /* CONDITIONS ACTIONS */
         function renderConditionsForm() {
             const container = document.getElementById('conditionsInputsContainer');
             container.innerHTML = '';
@@ -305,16 +338,26 @@
             syncAll();
         }
 
-        /* MAIN SYNC ENGINE */
+        /* MAIN LIVE ENGINE */
         function syncAll() {
-            document.getElementById('lblDate').innerText = document.getElementById('inDate').value.toUpperCase();
-            document.getElementById('lblTo').innerHTML = document.getElementById('inTo').value.trim().toUpperCase().replace(/\n/g, '<br>');
-            document.getElementById('lblOpening').innerText = document.getElementById('inOpening').value.toUpperCase();
-            document.getElementById('lblMob').innerText = document.getElementById('inMob').value.toUpperCase();
+            // Text values keep original case as typed by user
+            document.getElementById('lblDate').innerText = document.getElementById('inDate').value;
+            
+            const qNoValue = document.getElementById('inQNo').value.trim();
+            if(qNoValue !== "") {
+                document.getElementById('lblQNo').innerText = qNoValue;
+                document.getElementById('lblQNoRow').style.display = 'block';
+            } else {
+                document.getElementById('lblQNoRow').style.display = 'none';
+            }
 
-            // Toggle Footer Element Visibility Live
-            const showFooter = document.getElementById('chkShowFooter').checked;
-            document.getElementById('lblFooterClosing').style.display = showFooter ? 'block' : 'none';
+            document.getElementById('lblTo').innerHTML = document.getElementById('inTo').value.trim().replace(/\n/g, '<br>');
+            document.getElementById('lblOpening').innerText = document.getElementById('inOpening').value;
+            document.getElementById('lblMob').innerText = document.getElementById('inMob').value;
+
+            // Thanking You Option
+            const showClosing = document.getElementById('chkShowClosingText').checked;
+            document.getElementById('lblClosingTextBlock').style.style.display = showClosing ? 'block' : 'none';
 
             // Headings Setup
             const headRow = document.getElementById('tableHeadRow');
@@ -333,10 +376,10 @@
                 let rowHtml = '';
                 columnsArray.forEach(col => {
                     if (col.key === 'sl') rowHtml += `<td style="text-align:center;">${visibleIndex++}</td>`;
-                    else if (col.key === 'desc') rowHtml += `<td style="white-space: pre-line;">${row.desc.toUpperCase()}</td>`;
-                    else if (col.key === 'qty') rowHtml += `<td style="text-align:center;">${row.qty.toUpperCase()}</td>`;
+                    else if (col.key === 'desc') rowHtml += `<td style="white-space: pre-line;">${row.desc}</td>`;
+                    else if (col.key === 'qty') rowHtml += `<td style="text-align:center;">${row.qty}</td>`;
                     else if (col.key === 'amt') rowHtml += `<td style="text-align:right;">${row.amt.toFixed(2)}</td>`;
-                    else rowHtml += `<td>${(row.extras[col.key] || '').toUpperCase()}</td>`;
+                    else rowHtml += `<td>${row.extras[col.key] || ''}</td>`;
                 });
                 tr.innerHTML = rowHtml;
                 tbody.appendChild(tr);
@@ -349,16 +392,15 @@
 
             document.getElementById('lblTotalWords').innerText = "TOTAL " + numToEnglishWords(grandTotal) + " DHS ONLY";
 
-            // Sycing Conditions Block
+            // Conditions Block
             const condBlock = document.getElementById('lblConditionsBlock');
             const condList = document.getElementById('lblConditionsList');
             condList.innerHTML = '';
-            
             let hasConditions = false;
             conditionsArray.forEach(cond => {
                 if(cond.trim() !== "") {
                     hasConditions = true;
-                    condList.innerHTML += `<li>${cond.toUpperCase()}</li>`;
+                    condList.innerHTML += `<li>${cond}</li>`;
                 }
             });
             condBlock.style.display = hasConditions ? 'block' : 'none';
