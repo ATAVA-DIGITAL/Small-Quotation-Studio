@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>ATAVA Quotation Studio - Stable Model</title>
+    <title>ATAVA Quotation Studio - Advance Model</title>
     <style>
         * { box-sizing: border-box; font-family: 'Arial', sans-serif; }
         body { margin: 0; padding: 0; background-color: #e2e8f0; display: flex; height: 100vh; overflow: hidden; }
@@ -19,6 +19,11 @@
         .form-control label { display: block; font-size: 0.78rem; font-weight: 700; color: #475569; margin-bottom: 4px; text-transform: uppercase; }
         .form-control input, .form-control textarea { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 0.9rem; background: #fff; }
         
+        /* Checkbox Styling */
+        .checkbox-control { display: flex; align-items: center; gap: 8px; background: #eff6ff; padding: 10px; border: 1px dashed #3b82f6; border-radius: 6px; margin-bottom: 12px; cursor: pointer; }
+        .checkbox-control input { width: 16px; height: 16px; cursor: pointer; }
+        .checkbox-control span { font-size: 0.8rem; font-weight: bold; color: #1e40af; }
+
         .btn-group { display: flex; gap: 10px; margin-bottom: 15px; }
         button { flex: 1; padding: 10px; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem; color: white; text-transform: uppercase; }
         .btn-add-row { background: #10b981; }
@@ -27,6 +32,12 @@
         
         .item-box { background: #ffffff; border: 1px solid #cbd5e1; padding: 12px; border-radius: 6px; margin-bottom: 12px; position: relative; }
         .btn-delete-row { position: absolute; right: 8px; top: 8px; background: #ef4444; color: white; padding: 2px 6px; font-size: 11px; border-radius: 3px; }
+
+        .col-width-manage { background: #fff; border: 1px solid #e2e8f0; padding: 10px; border-radius: 6px; margin-bottom: 15px; }
+        .col-width-item { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 0.8rem; font-weight: bold; }
+        .col-width-item input { width: 70px; padding: 4px; border: 1px solid #cbd5e1; border-radius: 4px; text-align: center; }
+
+        .cond-item { display: flex; gap: 5px; margin-bottom: 8px; }
 
         /* EXACT A4 CANVAS PRINT FORMAT */
         .q-a4-page { 
@@ -37,7 +48,10 @@
             padding: 25mm 20mm; 
             display: flex;
             flex-direction: column;
+            transition: padding-top 0.2s ease;
         }
+
+        .q-a4-page.letterhead-active { padding-top: 65mm; }
 
         .q-date-row { text-align: right; font-size: 1rem; font-weight: bold; margin-bottom: 20px; }
         .q-main-title { text-align: center; font-size: 1.5rem; font-weight: bold; text-decoration: underline; margin-bottom: 25px; }
@@ -45,11 +59,17 @@
         .q-opening-text { font-size: 1rem; margin-bottom: 20px; line-height: 1.4; }
 
         /* DYNAMIC TABLE STYLING */
-        .q-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; }
-        .q-table th, .q-table td { border: 1px solid #000000; padding: 8px 10px; font-size: 0.95rem; font-weight: bold; }
+        .q-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; table-layout: fixed; }
+        .q-table th, .q-table td { border: 1px solid #000000; padding: 8px 10px; font-size: 0.95rem; font-weight: bold; word-wrap: break-word; }
         .q-table th { background: #e2e8f0 !important; text-align: center; }
         
         .total-words-row { font-weight: bold; font-size: 0.95rem; text-transform: uppercase; padding: 10px 0; border-top: 1px dashed #000; margin-top: 10px; }
+        
+        /* CONDITIONS DISPLAY STYLE */
+        .q-conditions-block { margin-top: 20px; font-size: 0.9rem; font-weight: bold; line-height: 1.5; }
+        .q-conditions-title { text-decoration: underline; margin-bottom: 5px; font-size: 0.95rem; }
+        .q-conditions-list { padding-left: 15px; margin: 0; }
+        
         .q-closing { margin-top: 30px; font-size: 1rem; font-weight: bold; line-height: 1.5; }
 
         @media print {
@@ -66,6 +86,11 @@
     <div class="editor-side">
         <div class="studio-title">ATAVA Quotation Studio</div>
 
+        <label class="checkbox-control">
+            <input type="checkbox" id="chkLetterhead" onchange="toggleLetterheadMode()">
+            <span>PRINT ON CLIENT'S LETTERHEAD?</span>
+        </label>
+
         <div class="section-group">
             <h3>Meta Info</h3>
             <div class="form-control"><label>Date</label><input type="text" id="inDate" value="30/01/2026" oninput="syncAll()"></div>
@@ -79,11 +104,27 @@
                 <button class="btn-add-row" onclick="addNewRow()">+ Add Row</button>
                 <button class="btn-add-col" onclick="addNewColumn()">+ Add Column</button>
             </div>
+            
+            <div id="colWidthManagerContainer" class="col-width-manage">
+                <div style="font-size: 11px; font-weight: bold; margin-bottom: 8px; color: #1e293b; text-transform: uppercase;">Adjust Column Widths</div>
+                <div id="colWidthsList"></div>
+            </div>
+
             <div id="formItemsContainer"></div>
         </div>
 
         <div class="section-group">
-            <h3>Footer Info</h3>
+            <h3>Terms & Conditions</h3>
+            <button class="btn-add-col" style="margin-bottom:10px;" onclick="addConditionRow()">+ Add Condition</button>
+            <div id="conditionsInputsContainer"></div>
+        </div>
+
+        <div class="section-group">
+            <h3>Footer Settings</h3>
+            <label class="checkbox-control">
+                <input type="checkbox" id="chkShowFooter" checked onchange="syncAll()">
+                <span>SHOW THANKING YOU & SIGNATURE?</span>
+            </label>
             <div class="form-control"><label>Mobile Number</label><input type="text" id="inMob" value="0564722900" oninput="syncAll()"></div>
         </div>
 
@@ -91,7 +132,7 @@
     </div>
 
     <div class="preview-side">
-        <div class="q-a4-page">
+        <div class="q-a4-page" id="a4PageCanvas">
             <div class="q-date-row">DATE: <span id="lblDate"></span></div>
             <div class="q-main-title">QUOTATION</div>
             <div class="q-to-section" id="lblTo"></div>
@@ -108,7 +149,12 @@
 
             <div class="total-words-row" id="lblTotalWords"></div>
 
-            <div class="q-closing">
+            <div class="q-conditions-block" id="lblConditionsBlock" style="display: none;">
+                <div class="q-conditions-title">TERMS & CONDITIONS:</div>
+                <ol class="q-conditions-list" id="lblConditionsList"></ol>
+            </div>
+
+            <div class="q-closing" id="lblFooterClosing">
                 THANKING YOU,<br>
                 YOURS FAITHFULLY,<br><br>
                 <strong>MOB: <span id="lblMob"></span></strong>
@@ -121,59 +167,75 @@
         let rowsArray = [
             { id: 1, desc: "SHED – SHED MAKING\nSIZE 6 MTR X 5 MTR\nMATERIAL\nI BEAM 5 INCH\nTUBE 2 INCH X 2 INCH 1.5 MM\nSANDWICH PANEL – UP SAID ALUMINUM\nDOWN SAID GI\nCOLOR BEIGE", qty: "01", amt: 9950, extras: {} },
             { id: 2, desc: "ALUMINUM LOUVER DOUBLE DOOR\n2 MTR 20 CM HEIGHT\n1 MTR 90 CM\nCOLOR BEIGE", qty: "01", amt: 1700, extras: {} },
-            { id: 3, desc: "", qty: "1", amt: 0, extras: {} } // ശൂന്യമായ വരി - പ്രിന്റിൽ വരില്ല
+            { id: 3, desc: "", qty: "1", amt: 0, extras: {} }
         ];
         
         let columnsArray = [
-            { key: 'desc', label: 'DESCRIPTION' },
-            { key: 'qty', label: 'QTY' },
-            { key: 'amt', label: 'AMOUNT' }
+            { key: 'sl', label: 'SL.NO.', width: '8%' },
+            { key: 'desc', label: 'DESCRIPTION', width: '50%' },
+            { key: 'qty', label: 'QTY', width: '12%' },
+            { key: 'amt', label: 'AMOUNT', width: '18%' }
         ];
+
+        let conditionsArray = []; // Stores terms and conditions strings
 
         // Initialize App
         window.onload = function() {
             renderEditorForm();
+            renderWidthControllers();
+            renderConditionsForm();
             syncAll();
         };
 
-        // Render Left Panel Input Controls
+        function toggleLetterheadMode() {
+            const chk = document.getElementById('chkLetterhead');
+            const canvas = document.getElementById('a4PageCanvas');
+            if (chk.checked) canvas.classList.add('letterhead-active');
+            else canvas.classList.remove('letterhead-active');
+        }
+
+        function renderWidthControllers() {
+            const listContainer = document.getElementById('colWidthsList');
+            listContainer.innerHTML = '';
+            columnsArray.forEach((col) => {
+                const item = document.createElement('div');
+                item.className = 'col-width-item';
+                item.innerHTML = `<span>${col.label} Width:</span><input type="text" value="${col.width}" oninput="updateColumnWidth('${col.key}', this.value)">`;
+                listContainer.appendChild(item);
+            });
+        }
+
+        function updateColumnWidth(key, newWidth) {
+            const col = columnsArray.find(c => c.key === key);
+            if (col) { col.width = newWidth; syncAll(); }
+        }
+
         function renderEditorForm() {
             const container = document.getElementById('formItemsContainer');
             container.innerHTML = '';
-
             rowsArray.forEach((row, index) => {
                 const box = document.createElement('div');
                 box.className = 'item-box';
-                
                 let extraInputsHtml = '';
                 columnsArray.forEach(col => {
-                    if (col.key !== 'desc' && col.key !== 'qty' && col.key !== 'amt') {
+                    if (col.key !== 'sl' && col.key !== 'desc' && col.key !== 'qty' && col.key !== 'amt') {
                         const val = row.extras[col.key] || '';
-                        extraInputsHtml += `
-                            <div class="form-group" style="margin-top:5px;">
-                                <label style="font-size:11px; font-weight:bold; color:#475569;">${col.label}</label>
-                                <input type="text" value="${val}" oninput="updateExtraValue(${row.id}, '${col.key}', this.value)">
-                            </div>`;
+                        extraInputsHtml += `<div class="form-control" style="margin-top:5px;"><label>${col.label}</label><input type="text" value="${val}" oninput="updateExtraValue(${row.id}, '${col.key}', this.value)"></div>`;
                     }
                 });
-
                 box.innerHTML = `
                     <span style="font-weight:bold; font-size:12px; color:#10b981;">ITEM #${index + 1}</span>
                     <button class="btn-delete-row" onclick="deleteRowById(${row.id})">X</button>
-                    <div class="form-control" style="margin-top:6px;">
-                        <textarea rows="2" oninput="updateRowValue(${row.id}, 'desc', this.value)">${row.desc}</textarea>
-                    </div>
+                    <div class="form-control" style="margin-top:6px;"><textarea rows="2" oninput="updateRowValue(${row.id}, 'desc', this.value)">${row.desc}</textarea></div>
                     <div style="display:flex; gap:10px;">
                         <div class="form-control" style="flex:1;"><label>Qty</label><input type="text" value="${row.qty}" oninput="updateRowValue(${row.id}, 'qty', this.value)"></div>
                         <div class="form-control" style="flex:1;"><label>Amount</label><input type="number" value="${row.amt}" oninput="updateRowValue(${row.id}, 'amt', this.value)"></div>
                     </div>
-                    <div>${extraInputsHtml}</div>
-                `;
+                    <div>${extraInputsHtml}</div>`;
                 container.appendChild(box);
             });
         }
 
-        // Real-time Value Updaters
         function updateRowValue(id, key, value) {
             const row = rowsArray.find(r => r.id === id);
             if (row) {
@@ -185,17 +247,11 @@
 
         function updateExtraValue(id, key, value) {
             const row = rowsArray.find(r => r.id === id);
-            if (row) {
-                row.extras[key] = value;
-                syncAll();
-            }
+            if (row) { row.extras[key] = value; syncAll(); }
         }
 
-        // Grid Modifiers
         function addNewRow() {
-            const newId = Date.now();
-            let newRowObj = { id: newId, desc: '', qty: '1', amt: 0, extras: {} };
-            rowsArray.push(newRowObj);
+            rowsArray.push({ id: Date.now(), desc: '', qty: '1', amt: 0, extras: {} });
             renderEditorForm();
             syncAll();
         }
@@ -211,78 +267,103 @@
         function addNewColumn() {
             const colName = prompt("ENTER COLUMN NAME (e.g., UNIT, VAT, DISCOUNT):");
             if (!colName) return;
-            
             const key = 'col_' + Date.now();
-            // Qty-ക്ക് തൊട്ടു മുൻപായി പുതിയ കോളം പുഷ് ചെയ്യുന്നു
-            columnsArray.splice(columnsArray.length - 2, 0, { key: key, label: colName.toUpperCase() });
-            
+            columnsArray.splice(columnsArray.length - 2, 0, { key: key, label: colName.toUpperCase(), width: '15%' });
             renderEditorForm();
+            renderWidthControllers();
             syncAll();
         }
 
-        // Main Sync/Update Engine
+        /* CONDITIONS ACTIONS */
+        function renderConditionsForm() {
+            const container = document.getElementById('conditionsInputsContainer');
+            container.innerHTML = '';
+            conditionsArray.forEach((cond, index) => {
+                const div = document.createElement('div');
+                div.className = 'cond-item';
+                div.innerHTML = `
+                    <input type="text" style="flex:1; padding:6px;" value="${cond}" oninput="updateConditionValue(${index}, this.value)" placeholder="Condition details...">
+                    <button onclick="deleteConditionRow(${index})" style="background:#ef4444; flex:none; width:30px; padding:5px;">X</button>`;
+                container.appendChild(div);
+            });
+        }
+
+        function addConditionRow() {
+            conditionsArray.push('');
+            renderConditionsForm();
+            syncAll();
+        }
+
+        function updateConditionValue(index, val) {
+            conditionsArray[index] = val;
+            syncAll();
+        }
+
+        function deleteConditionRow(index) {
+            conditionsArray.splice(index, 1);
+            renderConditionsForm();
+            syncAll();
+        }
+
+        /* MAIN SYNC ENGINE */
         function syncAll() {
-            // Meta updates
             document.getElementById('lblDate').innerText = document.getElementById('inDate').value.toUpperCase();
             document.getElementById('lblTo').innerHTML = document.getElementById('inTo').value.trim().toUpperCase().replace(/\n/g, '<br>');
             document.getElementById('lblOpening').innerText = document.getElementById('inOpening').value.toUpperCase();
             document.getElementById('lblMob').innerText = document.getElementById('inMob').value.toUpperCase();
 
-            // Render Table Headings
-            const headRow = document.getElementById('tableHeadRow');
-            headRow.innerHTML = '<th style="width: 8%;">SL.NO.</th>';
-            columnsArray.forEach(col => {
-                if(col.key === 'qty') headRow.innerHTML += '<th style="width: 12%;">QTY</th>';
-                else if(col.key === 'amt') headRow.innerHTML += '<th style="width: 18%;">AMOUNT</th>';
-                else headRow.innerHTML += `<th>${col.label}</th>`;
-            });
+            // Toggle Footer Element Visibility Live
+            const showFooter = document.getElementById('chkShowFooter').checked;
+            document.getElementById('lblFooterClosing').style.display = showFooter ? 'block' : 'none';
 
-            // Render Table Body
+            // Headings Setup
+            const headRow = document.getElementById('tableHeadRow');
+            headRow.innerHTML = '';
+            columnsArray.forEach(col => { headRow.innerHTML += `<th style="width: ${col.width};">${col.label}</th>`; });
+
+            // Body Data Build
             const tbody = document.getElementById('tableBodyData');
             tbody.innerHTML = '';
-            
-            let visibleIndex = 1;
-            let grandTotal = 0;
+            let visibleIndex = 1, grandTotal = 0;
 
             rowsArray.forEach(row => {
-                // ശൂന്യമായ വരികളെ പ്രിവ്യൂവിൽ നിന്നും ഫിൽട്ടർ ചെയ്ത് മാറ്റുന്നു
                 if (row.desc.trim() === "" && row.amt === 0) return;
-
                 grandTotal += row.amt;
                 const tr = document.createElement('tr');
-                
-                let rowHtml = `<td style="text-align:center;">${visibleIndex++}</td>`;
+                let rowHtml = '';
                 columnsArray.forEach(col => {
-                    if (col.key === 'desc') {
-                        rowHtml += `<td style="white-space: pre-line;">${row.desc.toUpperCase()}</td>`;
-                    } else if (col.key === 'qty') {
-                        rowHtml += `<td style="text-align:center;">${row.qty.toUpperCase()}</td>`;
-                    } else if (col.key === 'amt') {
-                        rowHtml += `<td style="text-align:right;">${row.amt.toFixed(2)}</td>`;
-                    } else {
-                        const extraVal = row.extras[col.key] || '';
-                        rowHtml += `<td>${extraVal.toUpperCase()}</td>`;
-                    }
+                    if (col.key === 'sl') rowHtml += `<td style="text-align:center;">${visibleIndex++}</td>`;
+                    else if (col.key === 'desc') rowHtml += `<td style="white-space: pre-line;">${row.desc.toUpperCase()}</td>`;
+                    else if (col.key === 'qty') rowHtml += `<td style="text-align:center;">${row.qty.toUpperCase()}</td>`;
+                    else if (col.key === 'amt') rowHtml += `<td style="text-align:right;">${row.amt.toFixed(2)}</td>`;
+                    else rowHtml += `<td>${(row.extras[col.key] || '').toUpperCase()}</td>`;
                 });
-                
                 tr.innerHTML = rowHtml;
                 tbody.appendChild(tr);
             });
 
-            // Add Grand Total Row
+            // Total Block
             const totalTr = document.createElement('tr');
-            const colspanValue = columnsArray.length;
-            totalTr.innerHTML = `
-                <td colspan="${colspanValue}" style="text-align:right; font-weight:bold;">TOTAL</td>
-                <td style="text-align:right; font-weight:bold;">${grandTotal.toFixed(2)}</td>
-            `;
+            totalTr.innerHTML = `<td colspan="${columnsArray.length - 1}" style="text-align:right; font-weight:bold;">TOTAL</td><td style="text-align:right; font-weight:bold;">${grandTotal.toFixed(2)}</td>`;
             tbody.appendChild(totalTr);
 
-            // Words translation update
             document.getElementById('lblTotalWords').innerText = "TOTAL " + numToEnglishWords(grandTotal) + " DHS ONLY";
+
+            // Sycing Conditions Block
+            const condBlock = document.getElementById('lblConditionsBlock');
+            const condList = document.getElementById('lblConditionsList');
+            condList.innerHTML = '';
+            
+            let hasConditions = false;
+            conditionsArray.forEach(cond => {
+                if(cond.trim() !== "") {
+                    hasConditions = true;
+                    condList.innerHTML += `<li>${cond.toUpperCase()}</li>`;
+                }
+            });
+            condBlock.style.display = hasConditions ? 'block' : 'none';
         }
 
-        // Clean Number to Words Algorithm
         function numToEnglishWords(amount) {
             const words = {
                 0: 'ZERO', 1: 'ONE', 2: 'TWO', 3: 'THREE', 4: 'FOUR', 5: 'FIVE', 6: 'SIX', 7: 'SEVEN', 8: 'EIGHT', 9: 'NINE',
@@ -290,9 +371,7 @@
                 17: 'SEVENTEEN', 18: 'EIGHTEEN', 19: 'NINETEEN', 20: 'TWENTY', 30: 'THIRTY', 40: 'FORTY', 50: 'FIFTY',
                 60: 'SIXTY', 70: 'SEVENTY', 80: 'EIGHTY', 90: 'NINETY'
             };
-            let num = Math.floor(amount);
-            if (num === 0) return 'ZERO';
-            
+            let num = Math.floor(amount); if (num === 0) return 'ZERO';
             function parseHundreds(n) {
                 let s = '';
                 if (n >= 100) { s += words[Math.floor(n / 100)] + ' HUNDRED '; n %= 100; }
@@ -303,7 +382,6 @@
                 }
                 return s.trim();
             }
-
             let res = '';
             if (Math.floor(num / 1000000) > 0) { res += parseHundreds(Math.floor(num / 1000000)) + ' MILLION '; num %= 1000000; }
             if (Math.floor(num / 1000) > 0) { res += parseHundreds(Math.floor(num / 1000)) + ' THOUSAND '; num %= 1000; }
