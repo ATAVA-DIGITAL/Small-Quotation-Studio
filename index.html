@@ -28,10 +28,11 @@
         .checkbox-control input { width: 16px; height: 16px; cursor: pointer; margin: 0; }
         .checkbox-control span { font-size: 0.8rem; font-weight: bold; color: #1e40af; }
 
-        .btn-group { display: flex; gap: 10px; margin-bottom: 15px; }
-        button { flex: 1; padding: 10px; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem; color: white; text-transform: uppercase; }
+        .btn-group { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        button { flex: 1; padding: 10px; font-weight: bold; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem; color: white; text-transform: uppercase; min-width: 100px; }
         .btn-add-row { background: #10b981; }
         .btn-add-col { background: #3b82f6; }
+        .btn-clear-all { background: #ef4444; }
         .btn-print { background: #000000; color: white; padding: 12px; font-size: 1rem; width: 100%; margin-top: 10px; }
         
         .item-box { background: #ffffff; border: 1px solid #cbd5e1; padding: 12px; border-radius: 6px; margin-bottom: 12px; position: relative; }
@@ -105,10 +106,10 @@
 
         <div class="section-group">
             <h3>Meta Info</h3>
-            <div class="form-control"><label>Date</label><input type="text" id="inDate" value="30/01/2026" oninput="syncAll()"></div>
-            <div class="form-control"><label>Quotation No (Optional)</label><input type="text" id="inQNo" value="ATV/2026/104" placeholder="Leave blank if not needed" oninput="syncAll()"></div>
-            <div class="form-control"><label>To (Customer)</label><textarea id="inTo" rows="2" oninput="syncAll()">DEAR SIR/MADAM,</textarea></div>
-            <div class="form-control"><label>Opening Text</label><textarea id="inOpening" rows="2" oninput="syncAll()">We hope you will find our offer very attractive and now looking forward for your valuable order.</textarea></div>
+            <div class="form-control"><label>Date</label><input type="text" id="inDate" value="30/01/2026" onclick="this.select()" oninput="syncAll()"></div>
+            <div class="form-control"><label>Quotation No (Optional)</label><input type="text" id="inQNo" value="ATV/2026/104" placeholder="Leave blank if not needed" onclick="this.select()" oninput="syncAll()"></div>
+            <div class="form-control"><label>To (Customer)</label><textarea id="inTo" rows="2" onclick="this.select()" oninput="syncAll()">DEAR SIR/MADAM,</textarea></div>
+            <div class="form-control"><label>Opening Text</label><textarea id="inOpening" rows="2" onclick="this.select()" oninput="syncAll()">We hope you will find our offer very attractive and now looking forward for your valuable order.</textarea></div>
         </div>
 
         <div class="section-group">
@@ -116,6 +117,7 @@
             <div class="btn-group">
                 <button class="btn-add-row" onclick="addNewRow()">+ Add Row</button>
                 <button class="btn-add-col" onclick="addNewColumn()">+ Add Column</button>
+                <button class="btn-clear-all" onclick="clearAllItems()">Clear All</button>
             </div>
             
             <div id="colWidthManagerContainer" class="col-width-manage">
@@ -138,7 +140,7 @@
                 <input type="checkbox" id="chkShowClosingText" checked onchange="syncAll()">
                 <span>Show Thanking you & Yours faithfully?</span>
             </label>
-            <div class="form-control"><label>Mobile Number (Mandatory)</label><input type="text" id="inMob" value="0564722900" oninput="syncAll()"></div>
+            <div class="form-control"><label>Mobile Number (Mandatory)</label><input type="text" id="inMob" value="0564722900" onclick="this.select()" oninput="syncAll()"></div>
         </div>
 
         <button class="btn-print" onclick="window.print()">Print / Save PDF</button>
@@ -222,7 +224,7 @@
             columnsArray.forEach((col) => {
                 const item = document.createElement('div');
                 item.className = 'col-width-item';
-                item.innerHTML = `<span>${col.label} Width:</span><input type="text" value="${col.width}" oninput="updateColumnWidth('${col.key}', this.value)">`;
+                item.innerHTML = `<span>${col.label} Width:</span><input type="text" value="${col.width}" onclick="this.select()" oninput="updateColumnWidth('${col.key}', this.value)">`;
                 listContainer.appendChild(item);
             });
         }
@@ -242,16 +244,16 @@
                 columnsArray.forEach(col => {
                     if (col.key !== 'sl' && col.key !== 'desc' && col.key !== 'qty' && col.key !== 'amt') {
                         const val = row.extras[col.key] || '';
-                        extraInputsHtml += `<div class="form-control" style="margin-top:5px;"><label>${col.label}</label><input type="text" value="${val}" oninput="updateExtraValue(${row.id}, '${col.key}', this.value)"></div>`;
+                        extraInputsHtml += `<div class="form-control" style="margin-top:5px;"><label>${col.label}</label><input type="text" value="${val}" onclick="this.select()" oninput="updateExtraValue(${row.id}, '${col.key}', this.value)"></div>`;
                     }
                 });
                 box.innerHTML = `
                     <span style="font-weight:bold; font-size:12px; color:#10b981;">ITEM #${index + 1}</span>
                     <button class="btn-delete-row" onclick="deleteRowById(${row.id})">X</button>
-                    <div class="form-control" style="margin-top:6px;"><textarea rows="5" oninput="updateRowValue(${row.id}, 'desc', this.value)">${row.desc}</textarea></div>
+                    <div class="form-control" style="margin-top:6px;"><textarea rows="5" onclick="this.select()" oninput="updateRowValue(${row.id}, 'desc', this.value)">${row.desc}</textarea></div>
                     <div style="display:flex; gap:10px;">
-                        <div class="form-control" style="flex:1;"><label>Qty</label><input type="text" value="${row.qty}" oninput="updateRowValue(${row.id}, 'qty', this.value)"></div>
-                        <div class="form-control" style="flex:1;"><label>Amount</label><input type="number" value="${row.amt}" oninput="updateRowValue(${row.id}, 'amt', this.value)"></div>
+                        <div class="form-control" style="flex:1;"><label>Qty</label><input type="text" value="${row.qty}" onclick="this.select()" oninput="updateRowValue(${row.id}, 'qty', this.value)"></div>
+                        <div class="form-control" style="flex:1;"><label>Amount</label><input type="number" value="${row.amt}" onclick="this.select()" oninput="updateRowValue(${row.id}, 'amt', this.value)"></div>
                     </div>
                     <div>${extraInputsHtml}</div>`;
                 container.appendChild(box);
@@ -286,6 +288,12 @@
             }
         }
 
+        function clearAllItems() {
+            rowsArray = [{ id: Date.now(), desc: '', qty: '1', amt: 0, extras: {} }];
+            renderEditorForm();
+            syncAll();
+        }
+
         function addNewColumn() {
             const colName = prompt("ENTER COLUMN NAME (e.g., UNIT, VAT, DISCOUNT):");
             if (!colName) return;
@@ -303,7 +311,7 @@
                 const div = document.createElement('div');
                 div.className = 'cond-item';
                 div.innerHTML = `
-                    <input type="text" style="flex:1; padding:6px;" value="${cond}" oninput="updateConditionValue(${index}, this.value)" placeholder="Condition details...">
+                    <input type="text" style="flex:1; padding:6px;" value="${cond}" onclick="this.select()" oninput="updateConditionValue(${index}, this.value)" placeholder="Condition details...">
                     <button onclick="deleteConditionRow(${index})" style="background:#ef4444; flex:none; width:30px; padding:5px;">X</button>`;
                 container.appendChild(div);
             });
