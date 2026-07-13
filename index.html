@@ -49,12 +49,10 @@
             min-height: 297mm; 
             background: #ffffff !important; 
             box-shadow: 0 10px 30px rgba(0,0,0,0.15); 
-            padding: 20mm 20mm 25mm 20mm; 
+            padding: 20mm; 
             display: flex;
             flex-direction: column;
         }
-
-        .q-a4-page.letterhead-active { padding-top: 65mm; }
 
         .meta-container { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 25px; }
         .q-to-section { font-size: 1rem; font-weight: bold; text-transform: none; line-height: 1.4; width: 65%; }
@@ -76,11 +74,20 @@
         
         .q-closing { margin-top: 35px; font-size: 1rem; font-weight: bold; line-height: 1.5; margin-top: auto; }
 
+        /* STYLING FOR DYNAMIC ATAVA HEADER & FOOTER ON CANVAS */
+        .canvas-our-header { border-bottom: 2px solid #000; padding-bottom: 12px; margin-bottom: 25px; display: none; }
+        .canvas-header-grid { display: flex; justify-content: space-between; align-items: center; }
+        .canvas-brand-name { font-size: 1.4rem; font-weight: 800; color: #000; text-transform: uppercase; }
+        .canvas-brand-tagline { font-size: 0.75rem; font-weight: bold; color: #444; margin-top: 3px; }
+        .canvas-header-contacts { text-align: right; font-size: 0.85rem; font-weight: bold; line-height: 1.4; }
+
+        .canvas-our-footer { border-top: 1px solid #000; padding-top: 10px; margin-top: auto; font-size: 0.75rem; font-weight: bold; text-align: center; display: none; }
+
         @media print {
             body { background: none; height: auto; overflow: visible; }
             .editor-side { display: none !important; }
             .preview-side { width: 100%; padding: 0; background: none; height: auto; overflow: visible; }
-            .q-a4-page { box-shadow: none; margin: 0; padding-bottom: 10px; }
+            .q-a4-page { box-shadow: none; margin: 0; }
             @page { size: A4; margin: 0; }
         }
     </style>
@@ -90,155 +97,213 @@
     <div class="editor-side">
         <div class="studio-header">
             <div class="studio-title">ATAVA Quotation Studio</div>
-            <div class="studio-powered">Powered by : ATAVA DIGITAL SERVICES & TRADING</div>
-            <div class="studio-services">Data Entry, Typing Works, Poster & Badge Design And Digital Services</div>
+            <div class="studio-powered">Powered by : ATAVA DIGITAL SERVICES & TRADING[cite: 2]</div>
+            <div class="studio-services">Data Entry, Typing Works, Poster & Badge Design And Digital Services[cite: 2]</div>
         </div>
 
-        <label class="checkbox-control">
-            <input type="checkbox" id="chkLetterhead" onchange="toggleLetterheadMode()">
-            <span>PRINT ON CLIENT'S LETTERHEAD?</span>
-        </label>
-
+        <!-- LETTERHEAD AND SPACE SETTINGS -->
         <div class="section-group">
-            <h3>Meta Info</h3>
-            <div class="form-control"><label>Date</label><input type="text" id="inDate" value="30/01/2026" oninput="syncAll()"></div>
-            <div class="form-control"><label>Quotation No (Optional)</label><input type="text" id="inQNo" value="ATV/2026/104" placeholder="Leave blank if not needed" oninput="syncAll()"></div>
-            <div class="form-control"><label>To (Customer)</label><textarea id="inTo" rows="2" oninput="syncAll()">DEAR SIR/MADAM,</textarea></div>
-            <div class="form-control"><label>Opening Text</label><textarea id="inOpening" rows="2" oninput="syncAll()">We hope you will find our offer very attractive and now looking forward for your valuable order.</textarea></div>
+            <h3>Layout & Spacing Setup</h3>
+            <label class="checkbox-control">
+                <input type="checkbox" id="chkLetterhead" onchange="toggleLetterheadMode()">
+                <span>PRINT ON CLIENT'S LETTERHEAD?[cite: 2]</span>
+            </label>
+            
+            <div id="letterheadSpacers" style="display: none; gap: 10px; margin-bottom: 12px;">
+                <div class="form-control" style="flex:1;">
+                    <label>Header Space (mm)</label>
+                    <input type="number" id="inHeaderSpace" value="65" oninput="syncAll()">
+                </div>
+                <div class="form-control" style="flex:1;">
+                    <label>Footer Space (mm)</label>
+                    <input type="number" id="inFooterSpace" value="45" oninput="syncAll()">
+                </div>
+            </div>
+
+            <!-- OUR OWN HEADER FOOTER OPTION -->
+            <label class="checkbox-control" style="background: #f0fdf4; border-color: #10b981;">
+                <input type="checkbox" id="chkShowOurHeader" onchange="syncAll()">
+                <span style="color: #15803d;">Print ATAVA Letterhead Header?</span>
+            </label>
+            <label class="checkbox-control" style="background: #f0fdf4; border-color: #10b981; margin-bottom: 0;">
+                <input type="checkbox" id="chkShowOurFooter" onchange="syncAll()">
+                <span style="color: #15803d;">Print ATAVA Letterhead Footer?</span>
+            </label>
         </div>
 
         <div class="section-group">
-            <h3>Items Table Grid</h3>
+            <h3>Meta Info[cite: 2]</h3>
+            <div class="form-control"><label>Date</label><input type="text" id="inDate" value="30/01/2026" oninput="syncAll()"></div>[cite: 2]
+            <div class="form-control"><label>Quotation No (Optional)</label><input type="text" id="inQNo" value="ATV/2026/104" placeholder="Leave blank if not needed" oninput="syncAll()"></div>[cite: 2]
+            <div class="form-control"><label>To (Customer)</label><textarea id="inTo" rows="2" oninput="syncAll()">DEAR SIR/MADAM,</textarea></div>[cite: 2]
+            <div class="form-control"><label>Opening Text</label><textarea id="inOpening" rows="2" oninput="syncAll()">We hope you will find our offer very attractive and now looking forward for your valuable order.</textarea></div>[cite: 2]
+        </div>
+
+        <div class="section-group">
+            <h3>Items Table Grid[cite: 2]</h3>
             <div class="btn-group">
-                <button class="btn-add-row" onclick="addNewRow()">+ Add Row</button>
-                <button class="btn-add-col" onclick="addNewColumn()">+ Add Column</button>
+                <button class="btn-add-row" onclick="addNewRow()">+ Add Row</button>[cite: 2]
+                <button class="btn-add-col" onclick="addNewColumn()">+ Add Column</button>[cite: 2]
             </div>
             
             <div id="colWidthManagerContainer" class="col-width-manage">
-                <div style="font-size: 11px; font-weight: bold; margin-bottom: 8px; color: #1e293b; text-transform: uppercase;">Adjust Column Widths</div>
-                <div id="colWidthsList"></div>
+                <div style="font-size: 11px; font-weight: bold; margin-bottom: 8px; color: #1e293b; text-transform: uppercase;">Adjust Column Widths</div>[cite: 2]
+                <div id="colWidthsList"></div>[cite: 2]
             </div>
 
-            <div id="formItemsContainer"></div>
+            <div id="formItemsContainer"></div>[cite: 2]
         </div>
 
         <div class="section-group">
-            <h3>Terms & Conditions</h3>
-            <button class="btn-add-col" style="margin-bottom:10px;" onclick="addConditionRow()">+ Add Condition</button>
-            <div id="conditionsInputsContainer"></div>
+            <h3>Terms & Conditions[cite: 2]</h3>
+            <button class="btn-add-col" style="margin-bottom:10px;" onclick="addConditionRow()">+ Add Condition</button>[cite: 2]
+            <div id="conditionsInputsContainer"></div>[cite: 2]
         </div>
 
         <div class="section-group">
-            <h3>Footer Settings</h3>
+            <h3>Footer Settings[cite: 2]</h3>
             <label class="checkbox-control">
                 <input type="checkbox" id="chkShowClosingText" checked onchange="syncAll()">
-                <span>Show Thanking you & Yours faithfully?</span>
+                <span>Show Thanking you & Yours faithfully?[cite: 2]</span>
             </label>
-            <div class="form-control"><label>Mobile Number (Mandatory)</label><input type="text" id="inMob" value="0564722900" oninput="syncAll()"></div>
+            <div class="form-control"><label>Mobile Number (Mandatory)</label><input type="text" id="inMob" value="0564722900" oninput="syncAll()"></div>[cite: 2]
         </div>
 
-        <button class="btn-print" onclick="window.print()">Print / Save PDF</button>
+        <button class="btn-print" onclick="window.print()">Print / Save PDF</button>[cite: 2]
     </div>
 
     <div class="preview-side">
         <div class="q-a4-page" id="a4PageCanvas">
             
+            <!-- ATAVA HEADER BLOCK ON CANVAS -->
+            <div class="canvas-our-header" id="ourHeaderBlock">
+                <div class="canvas-header-grid">
+                    <div>
+                        <div class="canvas-brand-name">ATAVA DIGITAL SERVICES & TRADING[cite: 2]</div>
+                        <div class="canvas-brand-tagline">Data Entry | Typing Works | Badge Design | Digital Services[cite: 2]</div>
+                    </div>
+                    <div class="canvas-header-contacts">
+                        <div>Email: atavabrand@gmail.com</div>
+                        <div>Mob: <span id="lblHeaderMob">0564722900</span></div>[cite: 2]
+                    </div>
+                </div>
+            </div>
+            
             <div class="meta-container">
-                <div class="q-to-section" id="lblTo"></div>
+                <div class="q-to-section" id="lblTo"></div>[cite: 2]
                 <div class="q-date-section">
-                    <div>DATE: <span id="lblDate"></span></div>
-                    <div id="lblQNoRow" style="display: none;">REF NO: <span id="lblQNo"></span></div>
+                    <div>DATE: <span id="lblDate"></span></div>[cite: 2]
+                    <div id="lblQNoRow" style="display: none;">REF NO: <span id="lblQNo"></span></div>[cite: 2]
                 </div>
             </div>
 
-            <div class="q-main-title">QUOTATION</div>
-            <div class="q-opening-text" id="lblOpening"></div>
+            <div class="q-main-title">QUOTATION</div>[cite: 2]
+            <div class="q-opening-text" id="lblOpening"></div>[cite: 2]
 
             <table class="q-table">
                 <thead>
-                    <tr id="tableHeadRow">
+                    <tr id="tableHeadRow">[cite: 2]
                         </tr>
                 </thead>
-                <tbody id="tableBodyData">
+                <tbody id="tableBodyData">[cite: 2]
                     </tbody>
             </table>
 
-            <div class="total-words-row" id="lblTotalWords"></div>
+            <div class="total-words-row" id="lblTotalWords"></div>[cite: 2]
 
-            <div class="q-conditions-block" id="lblConditionsBlock" style="display: none;">
-                <div class="q-conditions-title">TERMS & CONDITIONS:</div>
-                <ol class="q-conditions-list" id="lblConditionsList"></ol>
+            <div class="q-conditions-block" id="lblConditionsBlock" style="display: none;">[cite: 2]
+                <div class="q-conditions-title">TERMS & CONDITIONS:</div>[cite: 2]
+                <ol class="q-conditions-list" id="lblConditionsList"></ol>[cite: 2]
             </div>
 
             <div class="q-closing">
-                <div id="lblClosingTextBlock">
-                    THANKING YOU,<br>
-                    YOURS FAITHFULLY,<br><br>
+                <div id="lblClosingTextBlock">[cite: 2]
+                    THANKING YOU,<br>[cite: 2]
+                    YOURS FAITHFULLY,<br><br>[cite: 2]
                 </div>
-                <strong>MOB: <span id="lblMob"></span></strong>
+                <strong>MOB: <span id="lblMob"></span></strong>[cite: 2]
             </div>
+
+            <!-- ATAVA FOOTER BLOCK ON CANVAS -->
+            <div class="canvas-our-footer" id="ourFooterBlock">
+                <div>ATAVA DIGITAL SERVICES & TRADING - THANK YOU FOR YOUR BUSINESS!</div>
+                <div style="font-size: 0.65rem; color: #555; margin-top: 3px; font-weight: normal;">This is a computer-generated quotation. No physical signature required.</div>
+            </div>
+
         </div>
     </div>
 
     <script>
         // Data Structures
-        let rowsArray = [
-            { id: 1, desc: "SHED – SHED MAKING\nSIZE 6 MTR X 5 MTR\nMATERIAL\nI BEAM 5 INCH\nTUBE 2 INCH X 2 INCH 1.5 MM\nSANDWICH PANEL – UP SAID ALUMINUM\nDOWN SAID GI\nCOLOR BEIGE", qty: "01", amt: 9950, extras: {} },
-            { id: 2, desc: "ALUMINUM LOUVER DOUBLE DOOR\n2 MTR 20 CM HEIGHT\n1 MTR 90 CM\nCOLOR BEIGE", qty: "01", amt: 1700, extras: {} },
-            { id: 3, desc: "", qty: "1", amt: 0, extras: {} }
+        let rowsArray = [[cite: 2]
+            { id: 1, desc: "SHED – SHED MAKING\nSIZE 6 MTR X 5 MTR\nMATERIAL\nI BEAM 5 INCH\nTUBE 2 INCH X 2 INCH 1.5 MM\nSANDWICH PANEL – UP SAID ALUMINUM\nDOWN SAID GI\nCOLOR BEIGE", qty: "01", amt: 9950, extras: {} },[cite: 2]
+            { id: 2, desc: "ALUMINUM LOUVER DOUBLE DOOR\n2 MTR 20 CM HEIGHT\n1 MTR 90 CM\nCOLOR BEIGE", qty: "01", amt: 1700, extras: {} },[cite: 2]
+            { id: 3, desc: "", qty: "1", amt: 0, extras: {} }[cite: 2]
         ];
         
-        let columnsArray = [
-            { key: 'sl', label: 'SL.NO.', width: '8%' },
-            { key: 'desc', label: 'DESCRIPTION', width: '50%' },
-            { key: 'qty', label: 'QTY', width: '12%' },
-            { key: 'amt', label: 'AMOUNT', width: '18%' }
+        let columnsArray = [[cite: 2]
+            { key: 'sl', label: 'SL.NO.', width: '8%' },[cite: 2]
+            { key: 'desc', label: 'DESCRIPTION', width: '50%' },[cite: 2]
+            { key: 'qty', label: 'QTY', width: '12%' },[cite: 2]
+            { key: 'amt', label: 'AMOUNT', width: '18%' }[cite: 2]
         ];
 
-        let conditionsArray = [];
+        let conditionsArray = [];[cite: 2]
 
         // Initialize App
-        window.onload = function() {
-            renderEditorForm();
-            renderWidthControllers();
-            renderConditionsForm();
-            syncAll();
+        window.onload = function() {[cite: 2]
+            renderEditorForm();[cite: 2]
+            renderWidthControllers();[cite: 2]
+            renderConditionsForm();[cite: 2]
+            syncAll();[cite: 2]
         };
 
         function toggleLetterheadMode() {
             const chk = document.getElementById('chkLetterhead');
-            const canvas = document.getElementById('a4PageCanvas');
-            if (chk.checked) canvas.classList.add('letterhead-active');
-            else canvas.classList.remove('letterhead-active');
+            const spacerConfig = document.getElementById('letterheadSpacers');
+            
+            if (chk.checked) {
+                spacerConfig.style.display = 'flex';
+                // Turn off ATAVA branding to avoid collision with pre-printed client designs
+                document.getElementById('chkShowOurHeader').checked = false;
+                document.getElementById('chkShowOurFooter').checked = false;
+                document.getElementById('chkShowOurHeader').disabled = true;
+                document.getElementById('chkShowOurFooter').disabled = true;
+            } else {
+                spacerConfig.style.display = 'none';
+                document.getElementById('chkShowOurHeader').disabled = false;
+                document.getElementById('chkShowOurFooter').disabled = false;
+            }
+            syncAll();
         }
 
-        function renderWidthControllers() {
-            const listContainer = document.getElementById('colWidthsList');
-            listContainer.innerHTML = '';
-            columnsArray.forEach((col) => {
-                const item = document.createElement('div');
-                item.className = 'col-width-item';
-                item.innerHTML = `<span>${col.label} Width:</span><input type="text" value="${col.width}" oninput="updateColumnWidth('${col.key}', this.value)">`;
-                listContainer.appendChild(item);
+        function renderWidthControllers() {[cite: 2]
+            const listContainer = document.getElementById('colWidthsList');[cite: 2]
+            listContainer.innerHTML = '';[cite: 2]
+            columnsArray.forEach((col) => {[cite: 2]
+                const item = document.createElement('div');[cite: 2]
+                item.className = 'col-width-item';[cite: 2]
+                item.innerHTML = `<span>${col.label} Width:</span><input type="text" value="${col.width}" oninput="updateColumnWidth('${col.key}', this.value)">`;[cite: 2]
+                listContainer.appendChild(item);[cite: 2]
             });
         }
 
-        function updateColumnWidth(key, newWidth) {
-            const col = columnsArray.find(c => c.key === key);
-            if (col) { col.width = newWidth; syncAll(); }
+        function updateColumnWidth(key, newWidth) {[cite: 2]
+            const col = columnsArray.find(c => c.key === key);[cite: 2]
+            if (col) { col.width = newWidth; syncAll(); }[cite: 2]
         }
 
-        function renderEditorForm() {
-            const container = document.getElementById('formItemsContainer');
-            container.innerHTML = '';
-            rowsArray.forEach((row, index) => {
-                const box = document.createElement('div');
-                box.className = 'item-box';
-                let extraInputsHtml = '';
-                columnsArray.forEach(col => {
-                    if (col.key !== 'sl' && col.key !== 'desc' && col.key !== 'qty' && col.key !== 'amt') {
-                        const val = row.extras[col.key] || '';
-                        extraInputsHtml += `<div class="form-control" style="margin-top:5px;"><label>${col.label}</label><input type="text" value="${val}" oninput="updateExtraValue(${row.id}, '${col.key}', this.value)"></div>`;
+        function renderEditorForm() {[cite: 2]
+            const container = document.getElementById('formItemsContainer');[cite: 2]
+            container.innerHTML = '';[cite: 2]
+            rowsArray.forEach((row, index) => {[cite: 2]
+                const box = document.createElement('div');[cite: 2]
+                box.className = 'item-box';[cite: 2]
+                let extraInputsHtml = '';[cite: 2]
+                columnsArray.forEach(col => {[cite: 2]
+                    if (col.key !== 'sl' && col.key !== 'desc' && col.key !== 'qty' && col.key !== 'amt') {[cite: 2]
+                        const val = row.extras[col.key] || '';[cite: 2]
+                        extraInputsHtml += `<div class="form-control" style="margin-top:5px;"><label>${col.label}</label><input type="text" value="${val}" oninput="updateExtraValue(${row.id}, '${col.key}', this.value)"></div>`;[cite: 2]
                     }
                 });
                 box.innerHTML = `
@@ -249,170 +314,192 @@
                         <div class="form-control" style="flex:1;"><label>Qty</label><input type="text" value="${row.qty}" oninput="updateRowValue(${row.id}, 'qty', this.value)"></div>
                         <div class="form-control" style="flex:1;"><label>Amount</label><input type="number" value="${row.amt}" oninput="updateRowValue(${row.id}, 'amt', this.value)"></div>
                     </div>
-                    <div>${extraInputsHtml}</div>`;
-                container.appendChild(box);
+                    <div>${extraInputsHtml}</div>`;[cite: 2]
+                container.appendChild(box);[cite: 2]
             });
         }
 
-        function updateRowValue(id, key, value) {
-            const row = rowsArray.find(r => r.id === id);
-            if (row) {
-                if (key === 'amt') row[key] = parseFloat(value) || 0;
-                else row[key] = value;
-                syncAll();
+        function updateRowValue(id, key, value) {[cite: 2]
+            const row = rowsArray.find(r => r.id === id);[cite: 2]
+            if (row) {[cite: 2]
+                if (key === 'amt') row[key] = parseFloat(value) || 0;[cite: 2]
+                else row[key] = value;[cite: 2]
+                syncAll();[cite: 2]
             }
         }
 
-        function updateExtraValue(id, key, value) {
-            const row = rowsArray.find(r => r.id === id);
-            if (row) { row.extras[key] = value; syncAll(); }
+        function updateExtraValue(id, key, value) {[cite: 2]
+            const row = rowsArray.find(r => r.id === id);[cite: 2]
+            if (row) { row.extras[key] = value; syncAll(); }[cite: 2]
         }
 
-        function addNewRow() {
-            rowsArray.push({ id: Date.now(), desc: '', qty: '1', amt: 0, extras: {} });
-            renderEditorForm();
-            syncAll();
+        function addNewRow() {[cite: 2]
+            rowsArray.push({ id: Date.now(), desc: '', qty: '1', amt: 0, extras: {} });[cite: 2]
+            renderEditorForm();[cite: 2]
+            syncAll();[cite: 2]
         }
 
-        function deleteRowById(id) {
-            if (rowsArray.length > 1) {
-                rowsArray = rowsArray.filter(r => r.id !== id);
-                renderEditorForm();
-                syncAll();
+        function deleteRowById(id) {[cite: 2]
+            if (rowsArray.length > 1) {[cite: 2]
+                rowsArray = rowsArray.filter(r => r.id !== id);[cite: 2]
+                renderEditorForm();[cite: 2]
+                syncAll();[cite: 2]
             }
         }
 
-        function addNewColumn() {
-            const colName = prompt("ENTER COLUMN NAME (e.g., UNIT, VAT, DISCOUNT):");
-            if (!colName) return;
-            const key = 'col_' + Date.now();
-            columnsArray.splice(columnsArray.length - 2, 0, { key: key, label: colName.toUpperCase(), width: '15%' });
-            renderEditorForm();
-            renderWidthControllers();
-            syncAll();
+        function addNewColumn() {[cite: 2]
+            const colName = prompt("ENTER COLUMN NAME (e.g., UNIT, VAT, DISCOUNT):");[cite: 2]
+            if (!colName) return;[cite: 2]
+            const key = 'col_' + Date.now();[cite: 2]
+            columnsArray.splice(columnsArray.length - 2, 0, { key: key, label: colName.toUpperCase(), width: '15%' });[cite: 2]
+            renderEditorForm();[cite: 2]
+            renderWidthControllers();[cite: 2]
+            syncAll();[cite: 2]
         }
 
-        function renderConditionsForm() {
-            const container = document.getElementById('conditionsInputsContainer');
-            container.innerHTML = '';
-            conditionsArray.forEach((cond, index) => {
-                const div = document.createElement('div');
-                div.className = 'cond-item';
+        function renderConditionsForm() {[cite: 2]
+            const container = document.getElementById('conditionsInputsContainer');[cite: 2]
+            container.innerHTML = '';[cite: 2]
+            conditionsArray.forEach((cond, index) => {[cite: 2]
+                const div = document.createElement('div');[cite: 2]
+                div.className = 'cond-item';[cite: 2]
                 div.innerHTML = `
                     <input type="text" style="flex:1; padding:6px;" value="${cond}" oninput="updateConditionValue(${index}, this.value)" placeholder="Condition details...">
-                    <button onclick="deleteConditionRow(${index})" style="background:#ef4444; flex:none; width:30px; padding:5px;">X</button>`;
-                container.appendChild(div);
+                    <button onclick="deleteConditionRow(${index})" style="background:#ef4444; flex:none; width:30px; padding:5px;">X</button>`;[cite: 2]
+                container.appendChild(div);[cite: 2]
             });
         }
 
-        function addConditionRow() {
-            conditionsArray.push('');
-            renderConditionsForm();
-            syncAll();
+        function addConditionRow() {[cite: 2]
+            conditionsArray.push('');[cite: 2]
+            renderConditionsForm();[cite: 2]
+            syncAll();[cite: 2]
         }
 
-        function updateConditionValue(index, val) {
-            conditionsArray[index] = val;
-            syncAll();
+        function updateConditionValue(index, val) {[cite: 2]
+            conditionsArray[index] = val;[cite: 2]
+            syncAll();[cite: 2]
         }
 
-        function deleteConditionRow(index) {
-            conditionsArray.splice(index, 1);
-            renderConditionsForm();
-            syncAll();
+        function deleteConditionRow(index) {[cite: 2]
+            conditionsArray.splice(index, 1);[cite: 2]
+            renderConditionsForm();[cite: 2]
+            syncAll();[cite: 2]
         }
 
         /* LIVE SYNC ENGINE */
         function syncAll() {
-            // Meta info mapping
-            document.getElementById('lblDate').innerText = document.getElementById('inDate').value;
+            const isLetterhead = document.getElementById('chkLetterhead').checked;
+            const canvas = document.getElementById('a4PageCanvas');
             
-            const qNoValue = document.getElementById('inQNo').value.trim();
-            if(qNoValue !== "") {
-                document.getElementById('lblQNo').innerText = qNoValue;
-                document.getElementById('lblQNoRow').style.display = 'block';
+            // Apply Dynamic Margins/Spacing
+            if (isLetterhead) {
+                const headerPadding = document.getElementById('inHeaderSpace').value || 65;
+                const footerPadding = document.getElementById('inFooterSpace').value || 45;
+                canvas.style.paddingTop = headerPadding + 'mm';
+                canvas.style.paddingBottom = footerPadding + 'mm';
             } else {
-                document.getElementById('lblQNoRow').style.display = 'none';
+                canvas.style.paddingTop = '20mm';
+                canvas.style.paddingBottom = '25mm';
             }
 
-            document.getElementById('lblTo').innerHTML = document.getElementById('inTo').value.trim().replace(/\n/g, '<br>');
-            document.getElementById('lblOpening').innerText = document.getElementById('inOpening').value;
-            document.getElementById('lblMob').innerText = document.getElementById('inMob').value;
+            // Show or Hide ATAVA Letterhead Header & Footer
+            const showOurHeader = document.getElementById('chkShowOurHeader').checked;
+            const showOurFooter = document.getElementById('chkShowOurFooter').checked;
 
-            // Fix typo from previous version here
-            const showClosing = document.getElementById('chkShowClosingText').checked;
-            document.getElementById('lblClosingTextBlock').style.display = showClosing ? 'block' : 'none';
+            document.getElementById('ourHeaderBlock').style.display = showOurHeader ? 'block' : 'none';
+            document.getElementById('ourFooterBlock').style.display = showOurFooter ? 'block' : 'none';
+
+            // Sync other text values
+            document.getElementById('lblDate').innerText = document.getElementById('inDate').value;[cite: 2]
+            
+            const qNoValue = document.getElementById('inQNo').value.trim();[cite: 2]
+            if(qNoValue !== "") {[cite: 2]
+                document.getElementById('lblQNo').innerText = qNoValue;[cite: 2]
+                document.getElementById('lblQNoRow').style.display = 'block';[cite: 2]
+            } else {
+                document.getElementById('lblQNoRow').style.display = 'none';[cite: 2]
+            }
+
+            document.getElementById('lblTo').innerHTML = document.getElementById('inTo').value.trim().replace(/\n/g, '<br>');[cite: 2]
+            document.getElementById('lblOpening').innerText = document.getElementById('inOpening').value;[cite: 2]
+            document.getElementById('lblMob').innerText = document.getElementById('inMob').value;[cite: 2]
+            document.getElementById('lblHeaderMob').innerText = document.getElementById('inMob').value;
+
+            // Show/hide thank you section
+            const showClosing = document.getElementById('chkShowClosingText').checked;[cite: 2]
+            document.getElementById('lblClosingTextBlock').style.display = showClosing ? 'block' : 'none';[cite: 2]
 
             // Table Headings setup
-            const headRow = document.getElementById('tableHeadRow');
-            headRow.innerHTML = '';
-            columnsArray.forEach(col => { headRow.innerHTML += `<th style="width: ${col.width};">${col.label}</th>`; });
+            const headRow = document.getElementById('tableHeadRow');[cite: 2]
+            headRow.innerHTML = '';[cite: 2]
+            columnsArray.forEach(col => { headRow.innerHTML += `<th style="width: ${col.width};">${col.label}</th>`; });[cite: 2]
 
             // Table Body build
-            const tbody = document.getElementById('tableBodyData');
-            tbody.innerHTML = '';
-            let visibleIndex = 1, grandTotal = 0;
+            const tbody = document.getElementById('tableBodyData');[cite: 2]
+            tbody.innerHTML = '';[cite: 2]
+            let visibleIndex = 1, grandTotal = 0;[cite: 2]
 
-            rowsArray.forEach(row => {
-                if (row.desc.trim() === "" && row.amt === 0) return;
-                grandTotal += row.amt;
-                const tr = document.createElement('tr');
-                let rowHtml = '';
-                columnsArray.forEach(col => {
-                    if (col.key === 'sl') rowHtml += `<td style="text-align:center;">${visibleIndex++}</td>`;
-                    else if (col.key === 'desc') rowHtml += `<td style="white-space: pre-line;">${row.desc}</td>`;
-                    else if (col.key === 'qty') rowHtml += `<td style="text-align:center;">${row.qty}</td>`;
-                    else if (col.key === 'amt') rowHtml += `<td style="text-align:right;">${row.amt.toFixed(2)}</td>`;
-                    else rowHtml += `<td>${row.extras[col.key] || ''}</td>`;
+            rowsArray.forEach(row => {[cite: 2]
+                if (row.desc.trim() === "" && row.amt === 0) return;[cite: 2]
+                grandTotal += row.amt;[cite: 2]
+                const tr = document.createElement('tr');[cite: 2]
+                let rowHtml = '';[cite: 2]
+                columnsArray.forEach(col => {[cite: 2]
+                    if (col.key === 'sl') rowHtml += `<td style="text-align:center;">${visibleIndex++}</td>`;[cite: 2]
+                    else if (col.key === 'desc') rowHtml += `<td style="white-space: pre-line;">${row.desc}</td>`;[cite: 2]
+                    else if (col.key === 'qty') rowHtml += `<td style="text-align:center;">${row.qty}</td>`;[cite: 2]
+                    else if (col.key === 'amt') rowHtml += `<td style="text-align:right;">${row.amt.toFixed(2)}</td>`;[cite: 2]
+                    else rowHtml += `<td>${row.extras[col.key] || ''}</td>`;[cite: 2]
                 });
-                tr.innerHTML = rowHtml;
-                tbody.appendChild(tr);
+                tr.innerHTML = rowHtml;[cite: 2]
+                tbody.appendChild(tr);[cite: 2]
             });
 
             // Grand Total row
-            const totalTr = document.createElement('tr');
-            totalTr.innerHTML = `<td colspan="${columnsArray.length - 1}" style="text-align:right; font-weight:bold;">TOTAL</td><td style="text-align:right; font-weight:bold;">${grandTotal.toFixed(2)}</td>`;
-            tbody.appendChild(totalTr);
+            const totalTr = document.createElement('tr');[cite: 2]
+            totalTr.innerHTML = `<td colspan="${columnsArray.length - 1}" style="text-align:right; font-weight:bold;">TOTAL</td><td style="text-align:right; font-weight:bold;">${grandTotal.toFixed(2)}</td>`;[cite: 2]
+            tbody.appendChild(totalTr);[cite: 2]
 
-            document.getElementById('lblTotalWords').innerText = "TOTAL " + numToEnglishWords(grandTotal) + " DHS ONLY";
+            document.getElementById('lblTotalWords').innerText = "TOTAL " + numToEnglishWords(grandTotal) + " DHS ONLY";[cite: 2]
 
             // Conditions Block setup
-            const condBlock = document.getElementById('lblConditionsBlock');
-            const condList = document.getElementById('lblConditionsList');
-            condList.innerHTML = '';
-            let hasConditions = false;
-            conditionsArray.forEach(cond => {
-                if(cond.trim() !== "") {
-                    hasConditions = true;
-                    condList.innerHTML += `<li>${cond}</li>`;
+            const condBlock = document.getElementById('lblConditionsBlock');[cite: 2]
+            const condList = document.getElementById('lblConditionsList');[cite: 2]
+            condList.innerHTML = '';[cite: 2]
+            let hasConditions = false;[cite: 2]
+            conditionsArray.forEach(cond => {[cite: 2]
+                if(cond.trim() !== "") {[cite: 2]
+                    hasConditions = true;[cite: 2]
+                    condList.innerHTML += `<li>${cond}</li>`;[cite: 2]
                 }
             });
-            condBlock.style.display = hasConditions ? 'block' : 'none';
+            condBlock.style.display = hasConditions ? 'block' : 'none';[cite: 2]
         }
 
-        function numToEnglishWords(amount) {
-            const words = {
-                0: 'ZERO', 1: 'ONE', 2: 'TWO', 3: 'THREE', 4: 'FOUR', 5: 'FIVE', 6: 'SIX', 7: 'SEVEN', 8: 'EIGHT', 9: 'NINE',
-                10: 'TEN', 11: 'ELEVEN', 12: 'TWELVE', 13: 'THIRTEEN', 14: 'FOURTEEN', 15: 'FIFTEEN', 16: 'SIXTEEN',
-                17: 'SEVENTEEN', 18: 'EIGHTEEN', 19: 'NINETEEN', 20: 'TWENTY', 30: 'THIRTY', 40: 'FORTY', 50: 'FIFTY',
-                60: 'SIXTY', 70: 'SEVENTY', 80: 'EIGHTY', 90: 'NINETY'
+        function numToEnglishWords(amount) {[cite: 2]
+            const words = {[cite: 2]
+                0: 'ZERO', 1: 'ONE', 2: 'TWO', 3: 'THREE', 4: 'FOUR', 5: 'FIVE', 6: 'SIX', 7: 'SEVEN', 8: 'EIGHT', 9: 'NINE',[cite: 2]
+                10: 'TEN', 11: 'ELEVEN', 12: 'TWELVE', 13: 'THIRTEEN', 14: 'FOURTEEN', 15: 'FIFTEEN', 16: 'SIXTEEN',[cite: 2]
+                17: 'SEVENTEEN', 18: 'EIGHTEEN', 19: 'NINETEEN', 20: 'TWENTY', 30: 'THIRTY', 40: 'FORTY', 50: 'FIFTY',[cite: 2]
+                60: 'SIXTY', 70: 'SEVENTY', 80: 'EIGHTY', 90: 'NINETY'[cite: 2]
             };
-            let num = Math.floor(amount); if (num === 0) return 'ZERO';
-            function parseHundreds(n) {
-                let s = '';
-                if (n >= 100) { s += words[Math.floor(n / 100)] + ' HUNDRED '; n %= 100; }
-                if (n > 0) {
-                    if (s !== '') s += 'AND ';
-                    if (n < 20) s += words[n];
-                    else { s += words[Math.floor(n / 10) * 10]; if (n % 10 > 0) s += ' ' + words[n % 10]; }
+            let num = Math.floor(amount); if (num === 0) return 'ZERO';[cite: 2]
+            function parseHundreds(n) {[cite: 2]
+                let s = '';[cite: 2]
+                if (n >= 100) { s += words[Math.floor(n / 100)] + ' HUNDRED '; n %= 100; }[cite: 2]
+                if (n > 0) {[cite: 2]
+                    if (s !== '') s += 'AND ';[cite: 2]
+                    if (n < 20) s += words[n];[cite: 2]
+                    else { s += words[Math.floor(n / 10) * 10]; if (n % 10 > 0) s += ' ' + words[n % 10]; }[cite: 2]
                 }
-                return s.trim();
+                return s.trim();[cite: 2]
             }
-            let res = '';
-            if (Math.floor(num / 1000000) > 0) { res += parseHundreds(Math.floor(num / 1000000)) + ' MILLION '; num %= 1000000; }
-            if (Math.floor(num / 1000) > 0) { res += parseHundreds(Math.floor(num / 1000)) + ' THOUSAND '; num %= 1000; }
-            if (num > 0) res += parseHundreds(num);
-            return res.trim();
+            let res = '';[cite: 2]
+            if (Math.floor(num / 1000000) > 0) { res += parseHundreds(Math.floor(num / 1000000)) + ' MILLION '; num %= 1000000; }[cite: 2]
+            if (Math.floor(num / 1000) > 0) { res += parseHundreds(Math.floor(num / 1000)) + ' THOUSAND '; num %= 1000; }[cite: 2]
+            if (num > 0) res += parseHundreds(num);[cite: 2]
+            return res.trim();[cite: 2]
         }
     </script>
 </body>
